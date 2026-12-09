@@ -101,12 +101,7 @@ document.querySelectorAll('[data-goo]').forEach((box) => {
   const words = JSON.parse(box.dataset.goo);
   const a = box.querySelector('.goo-a');
   const b = box.querySelector('.goo-b');
-  // Reserve the width of the longest word so nothing shifts.
-  const probe = document.createElement('span');
-  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
-  box.appendChild(probe);
-  box.style.width = Math.max(...words.map((w) => { probe.textContent = w; return probe.offsetWidth; })) + 6 + 'px';
-  probe.remove();
+  // Width and baseline come from the hidden .goo-sizer (the longest word), so nothing shifts.
   if (words.length < 2) return;
 
   if (reduceMotion) {

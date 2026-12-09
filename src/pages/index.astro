@@ -151,6 +151,7 @@ const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.
               {gooWords.length > 0 && (
                 <span class="goo" data-goo={JSON.stringify(gooWords)}>
                   <span class="sr-only">{gooWords.join(', ')}</span>
+                  <span class="goo-sizer" aria-hidden="true">{gooWords.reduce((a, b) => (b.length > a.length ? b : a), '')}</span>
                   <span class="goo-stage" aria-hidden="true"><span class="goo-a">{gooWords[0]}</span><span class="goo-b"></span></span>
                 </span>
               )}
