@@ -6,6 +6,7 @@
   "photoCaption": "Hi, this is me!",
   "location": "United States",
   "niches": ["Fashion", "Tech", "Accessories"],
+  "heroWords": ["Fashion", "Tech", "Eyewear", "Perfume", "Skincare", "Apps"],
   "about": "Hi, I'm Gabriel, a photographer, videographer and UGC creator in Fashion, Lifestyle and Tech. I create high-quality product photos, lookbooks, unboxings and mobile-style UGC content that engages audiences and elevates brands online.",
   "stats": [
     { "value": "12", "label": "brands worked with" },

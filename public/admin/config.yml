@@ -109,6 +109,7 @@ collections:
           - { name: photoCaption, label: Photo caption, widget: string }
           - { name: location, label: Based in, widget: string }
           - { name: niches, label: Niche tags, widget: list, hint: e.g. Fashion, Tech, Accessories }
+          - { name: heroWords, label: "Melting words in the hero (UGC Creator for …)", widget: list, required: false, hint: "Short words work best: Fashion, Tech, Eyewear…" }
           - { name: about, label: About me, widget: text, required: false }
           - name: stats
             label: Stats
@@ -163,6 +164,7 @@ collections:
               - { name: price, label: Price, widget: string, required: false, hint: "e.g. from $150. Leave empty to hide the price." }
               - { name: description, label: Description, widget: text }
               - { name: includes, label: What's included, widget: list, required: false }
+              - { name: highlight, label: "Highlight label (gold edge)", widget: string, required: false, hint: "e.g. Most complete. Leave empty for a normal card." }
 
       - name: testimonials
         label: Testimonials
@@ -182,20 +184,18 @@ collections:
         file: src/content/design.json
         fields:
           - name: background
-            label: Background
+            label: Background texture
             widget: select
             options:
-              - { label: Grid paper, value: grid }
-              - { label: Dotted paper, value: dots }
-              - { label: Textured paper, value: paper }
+              - { label: Fine film grain, value: grain }
               - { label: Plain, value: plain }
           - { name: paperColor, label: Background color, widget: color }
           - { name: inkColor, label: Text color, widget: color }
-          - { name: accentColor, label: "Main accent (big surname, contact band, prices)", widget: color }
-          - { name: secondColor, label: "Second accent (stickers, tape, check marks)", widget: color }
-          - { name: noteColor, label: Sticky note & badge color, widget: color }
+          - { name: accentColor, label: "Gold accent (surname, buttons, prices, highlights)", widget: color }
+          - { name: secondColor, label: "Live dot (the 'Open for projects' dot)", widget: color }
+          - { name: noteColor, label: Card surface color, widget: color }
           - name: headingFont
             label: Headline font
             widget: select
-            options: [Bricolage Grotesque, Instrument Serif, Fraunces, Playfair Display, EB Garamond]
-          - { name: showDoodles, label: Show spinning stickers, widget: boolean, default: true }
+            options: [Instrument Serif, Playfair Display, Fraunces, EB Garamond, Bricolage Grotesque]
+          - { name: showDoodles, label: "Show the intro loader (0–100%)", widget: boolean, default: true }
