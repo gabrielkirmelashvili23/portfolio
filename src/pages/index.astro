@@ -32,7 +32,11 @@ const priceParts = (price) => {
   const lower = Math.max(5, Math.round((normal * (1 - discount / 100)) / 5) * 5);
   return { now: price.replace(m[0], `$${lower}`), was: `$${normal}` };
 };
-const formAction = `https://formsubmit.co/${site.email}`;
+const pageTitle = `${site.name} · ${site.role} for ${site.niches.slice(0, 2).join(' & ')} Brands`;
+const pageDescription = `${site.name} films UGC videos and product photos for ${site.niches.join(', ').toLowerCase()} brands: unboxings, talking-head reviews and ads. Made for ${brands.length} brands so far. ${site.tagline}`;
+const swapWords = [...new Set([...(site.heroWords ?? []), ...site.niches])].filter(Boolean);
+if (!swapWords.length) swapWords.push('product');
+const formAction =`https://formsubmit.co/${site.email}`;
 const PHOTOS_FIRST = 9;
 
 const fonts = {
@@ -69,17 +73,22 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{site.name} · {site.role}</title>
-    <meta name="description" content={`${site.role} · ${site.niches.join(', ')}. ${site.tagline}`} />
-    <meta property="og:title" content={`${site.name} · ${site.role}`} />
-    <meta property="og:description" content={site.tagline} />
-    <meta property="og:image" content={new URL(site.photo, Astro.site).href} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, ${site.role}: three iPhones playing his videos over a silk gradient`} />
     <meta property="og:url" content={Astro.site?.href} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={Astro.site?.href} />
     <meta name="theme-color" content={design.paperColor} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontUrl} />
@@ -99,6 +108,13 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></symbol>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></symbol>
+      <symbol id="i-mark" viewBox="0 0 32 32">
+        <defs><linearGradient id="mark-g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff5a1f" /><stop offset=".55" stop-color="#ff4f8b" /><stop offset="1" stop-color="#3557f6" /></linearGradient></defs>
+        <rect width="32" height="32" rx="9.5" fill="url(#mark-g)" />
+        <path d="M6.5 19.5C11 11.5 16.5 23.5 25.5 12.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M6.5 25C11.5 18.5 17 28 25.5 19.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" />
+      </symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
     </svg>
 
@@ -106,8 +122,12 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
 
     <header class="nav">
       <div class="nav-inner">
-        <a href="#top" class="logo" aria-label={`${site.name}, back to top`}>{firstName}<span>.</span></a>
+        <a href="#top" class="logo" aria-label={`${site.name}, back to top`}>
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg>
+          <span class="logo-word">{firstName}</span>
+        </a>
         <nav class="nav-links" aria-label="Sections">
+          <span class="nav-pill" aria-hidden="true"></span>
           {nav.map((n) => <a href={n.href}>{n.label}</a>)}
         </nav>
         <div class="nav-end">
@@ -115,8 +135,17 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
             <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon" /></svg>
             <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun" /></svg>
           </button>
-          <a href="#contact" class="btn btn-dark btn-sm" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+          <a href="#contact" class="btn btn-dark btn-sm nav-cta" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+          <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-btn>
+            <span></span><span></span>
+          </button>
         </div>
+      </div>
+      <div class="menu glass-panel" id="menu" hidden>
+        <nav aria-label="Menu">
+          {nav.map((n, i) => <a href={n.href} style={`--i:${i}`}>{n.label}<svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>)}
+        </nav>
+        <a href="#contact" class="btn btn-dark menu-cta" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
       </div>
     </header>
 
@@ -124,7 +153,9 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       <!-- ================= HERO ================= -->
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="hero-kicker enter" style="--i:0">{site.role} for {site.niches.slice(0, 2).join(' & ')} brands</p>
+          <p class="hero-kicker enter" style="--i:0">
+            {site.role} for <span class="swap" data-words={JSON.stringify(swapWords)}><span class="swap-word">{swapWords[0]}</span></span> brands
+          </p>
           <h1 id="hero-title" class="hero-title enter" style="--i:1">Videos people<br /><em>stop scrolling</em> for.</h1>
           <p class="hero-sub enter" style="--i:2">
             Unboxings, reviews and product ads filmed by {site.name}.
@@ -194,7 +225,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
           </ul>
           {site.stats?.length > 0 && (
             <dl class="stats">
-              {site.stats.map((s) => <div><dd>{s.value}</dd><dt>{s.label}</dt></div>)}
+              {site.stats.map((s) => <div><dd data-count={s.value}>{s.value}</dd><dt>{s.label}</dt></div>)}
             </dl>
           )}
         </section>
@@ -260,7 +291,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
           <header class="sec-head">
             <h2 id="rates-title" class="display">{offersData.heading}</h2>
             {discount > 0 && (
-              <p class="deal glass"><span class="deal-dot" aria-hidden="true"></span>{offersData.discountLabel || 'Special offer'}: <strong>{discount}% off</strong> every package</p>
+              <p class="deal glass"><span class="deal-dot" aria-hidden="true"></span>{offersData.discountLabel || 'Special offer'}: <strong class="shimmer">{discount}% off</strong> every package</p>
             )}
           </header>
           <ul class="offers">
@@ -314,20 +345,22 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
           <div class="contact-actions">
             <a class="btn btn-light" href={mail(`Collab with ${firstName}`)} data-chat><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send me a message</a>
             {site.instagram && <a class="btn btn-ghost-light" href={site.instagram} target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-instagram" /></svg>DM on Instagram</a>}
-            <button class="btn btn-ghost-light" type="button" data-copy={site.email}>Copy email</button>
+            <button class="btn btn-ghost-light copy-btn" type="button" data-copy={site.email}><span class="icon-swap" aria-hidden="true"><svg class="ico ico-a"><use href="#i-copy" /></svg><svg class="ico ico-b"><use href="#i-check" /></svg></span><span class="copy-label">Copy email</span></button>
           </div>
-          <p class="contact-email" translate="no">{site.email}</p>
+          <p class="contact-email"><a href={mail(`Collab with ${firstName}`)} translate="no">{site.email}</a></p>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <span>© {year} {site.name}</span>
+      <a href="#top" class="footer-logo" aria-label="Back to top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg><span>{firstName}</span></a>
       <span class="footer-links">
+        <a href={mail(`Collab with ${firstName}`)}>Email</a>
         {site.instagram && <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>}
         {site.tiktok && <a href={site.tiktok} target="_blank" rel="noopener">TikTok</a>}
         <a href="#top">Back to top ↑</a>
       </span>
+      <span class="footer-copy">© {year} {site.name}. All rights reserved.</span>
     </footer>
 
     <dialog class="chat" aria-labelledby="chat-title">
@@ -352,6 +385,8 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         </div>
       </form>
     </dialog>
+
+    <div class="toast glass-panel" role="status" aria-live="polite" hidden><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg><span class="toast-text"></span></div>
 
     <dialog class="lightbox" aria-label="Media viewer">
       <button class="lightbox-close" aria-label="Close">×</button>
