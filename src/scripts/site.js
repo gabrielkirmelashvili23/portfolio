@@ -635,4 +635,5 @@ function footerGlass() {
   root.classList.add('lg-foot');
 }
 if ('requestIdleCallback' in window) requestIdleCallback(footerGlass, { timeout: 2500 }); else setTimeout(footerGlass, 1200);
-let footTimer; addEventListener('resize', () => { clearTimeout(footTimer); footTimer = setTimeout(footerGlass, 300); });
+let footTimer; const refoot = () => { clearTimeout(footTimer); footTimer = setTimeout(footerGlass, 300); };
+if (footerEl && 'ResizeObserver' in window) new ResizeObserver(refoot).observe(footerEl); else addEventListener('resize', refoot);

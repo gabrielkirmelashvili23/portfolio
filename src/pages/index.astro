@@ -390,7 +390,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
             {site.tiktok && <a href={site.tiktok} target="_blank" rel="noopener">TikTok</a>}
           </div>
         </div>
-        <p class="footer-word" aria-hidden="true">{[...firstName].map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}</p>
+        <a class="footer-word" href={mail(`Collab with ${firstName}`)} data-chat aria-label="Let's talk: send me a message">{[..."Let's talk"].map((ch, i) => <span style={`--i:${i}`} aria-hidden="true">{ch === " " ? "\u00a0" : ch}</span>)}<span class="footer-word-arrow" style="--i:10" aria-hidden="true">→</span></a>
         <div class="footer-base">
           <a href="#top" class="footer-logo" aria-label="Back to top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg><span>{firstName}</span></a>
           <span class="footer-copy">© {year} {site.name}. All rights reserved.</span>
