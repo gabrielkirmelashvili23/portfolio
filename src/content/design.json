@@ -1,10 +1,10 @@
 {
-  "background": "grain",
-  "paperColor": "#0a0a0c",
-  "inkColor": "#f4f1ea",
-  "accentColor": "#e8b04b",
-  "secondColor": "#ff4d3d",
-  "noteColor": "#16161a",
-  "headingFont": "Instrument Serif",
+  "background": "plain",
+  "paperColor": "#f4f4f2",
+  "inkColor": "#0e0e10",
+  "accentColor": "#ff5a1f",
+  "secondColor": "#3557f6",
+  "noteColor": "#ffffff",
+  "headingFont": "Geist",
   "showDoodles": true
 }

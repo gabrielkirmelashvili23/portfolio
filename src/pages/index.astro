@@ -1,5 +1,5 @@
 ---
-// Glass Reel: dark, cinematic, video-first, with liquid glass controls.
+// Silk: bright, calm, premium. One living thing: a silk ribbon behind the phone.
 // Design rules live in design-system/MASTER.md.
 import '../styles/global.css';
 import site from '../content/site.json';
@@ -8,9 +8,7 @@ import { categories } from '../content/categories.json';
 import { brands } from '../content/brands.json';
 import offersData from '../content/offers.json';
 import { testimonials } from '../content/testimonials.json';
-import PhotoFolders from '../components/PhotoFolders.tsx';
 
-// Every video / photo is its own small file, so the admin panel can add and remove them.
 const byOrder = (a, b) => (a.order ?? 100) - (b.order ?? 100);
 const videos = Object.values(import.meta.glob('../content/videos/*.json', { eager: true }))
   .map((m) => m.default)
@@ -21,48 +19,43 @@ const photos = Object.values(import.meta.glob('../content/photos/*.json', { eage
   .sort(byOrder);
 
 const playable = videos.filter((v) => v.video);
-const heroClips = playable.slice(0, 4);          // the silent montage behind the hero
-const heroReels = playable.slice(1, 4);          // three reels beside the name on desktop
+const heroMain = playable[1] ?? playable[0];      // the clip on the big phone (a person on camera reads best)
+const heroSide = playable.filter((v) => v !== heroMain).slice(0, 2);
 const usedCategories = categories.filter((c) => videos.some((v) => v.categories.includes(c.name)));
-const gooWords = (site.heroWords?.length ? site.heroWords : usedCategories.map((c) => c.name)).slice(0, 8);
 const offers = offersData.offers ?? [];
+const PHOTOS_FIRST = 9;
 
 const fonts = {
-  'Instrument Serif': 'Instrument+Serif:ital@0;1',
-  'Playfair Display': 'Playfair+Display:ital,wght@0,400..700;1,400..700',
-  'Fraunces': 'Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600',
-  'EB Garamond': 'EB+Garamond:ital,wght@0,400..600;1,400..600',
-  'Bricolage Grotesque': 'Bricolage+Grotesque:opsz,wght@12..96,400..700',
+  Geist: 'Geist:wght@400;500;600',
+  'Inter Tight': 'Inter+Tight:wght@400;500;600',
+  Manrope: 'Manrope:wght@400;500;600;700',
+  'DM Sans': 'DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600',
 };
-const headingFont = fonts[design.headingFont] ? design.headingFont : 'Instrument Serif';
-const fontUrl = `https://fonts.googleapis.com/css2?family=${fonts[headingFont]}&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap`;
+const headingFont = fonts[design.headingFont] ? design.headingFont : 'Geist';
+const fontUrl = `https://fonts.googleapis.com/css2?family=${fonts[headingFont]}&family=Instrument+Serif:ital@0;1&display=swap`;
 
 const themeVars = [
   `--bg:${design.paperColor}`,
-  `--text:${design.inkColor}`,
-  `--gold:${design.accentColor}`,
-  `--rec:${design.secondColor ?? '#ff4d3d'}`,
-  `--surface:${design.noteColor}`,
-  `--font-display:'${headingFont}', Georgia, serif`,
+  `--ink:${design.inkColor}`,
+  `--warm:${design.accentColor}`,
+  `--cool:${design.secondColor ?? '#3557f6'}`,
+  `--card:${design.noteColor}`,
+  `--font-sans:'${headingFont}', system-ui, -apple-system, 'Segoe UI', sans-serif`,
 ].join(';');
 
-const [firstName, ...rest] = site.name.split(' ');
-const lastName = rest.join(' ');
-const initials = site.name.split(' ').map((w) => w[0]).join('');
+const [firstName] = site.name.split(' ');
 const mail = (subject) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
 const year = new Date().getFullYear();
-
-const sections = [
-  videos.length && { id: 'work', label: 'Work', icon: 'play' },
-  photos.length && { id: 'photos', label: 'Photos', icon: 'folder' },
-  site.about && { id: 'about', label: 'About', icon: 'user' },
-  offers.length && { id: 'offers', label: 'Rates', icon: 'tag' },
-  testimonials.length && { id: 'reviews', label: 'Reviews', icon: 'quote' },
+const nav = [
+  videos.length && { href: '#work', label: 'Work' },
+  photos.length && { href: '#photos', label: 'Photos' },
+  site.about && { href: '#about', label: 'About' },
+  offers.length && { href: '#rates', label: 'Rates' },
 ].filter(Boolean);
-const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.id)), { id: 'contact', label: 'Contact', icon: 'mail' }];
+const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
 ---
 <!doctype html>
-<html lang="en" style={themeVars} data-bg={design.background} data-loader={design.showDoodles ? 'on' : 'off'}>
+<html lang="en" style={themeVars} data-bg={design.background} data-silk={design.showDoodles ? 'on' : 'off'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -80,110 +73,82 @@ const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontUrl} />
-    {heroClips[0]?.poster && <link rel="preload" as="image" href={heroClips[0].poster} fetchpriority="high" />}
-    <script is:inline>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('ready','loader-off')},4000);</script>
+    {heroMain?.poster && <link rel="preload" as="image" href={heroMain.poster} fetchpriority="high" />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <!-- Shared SVG: icons, the liquid-glass refraction filter and the gooey threshold filter -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <defs>
-        <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='x'%3E%3Cstop offset='0' stop-color='%23f00'/%3E%3Cstop offset='.18' stop-color='%23800'/%3E%3Cstop offset='.82' stop-color='%23800'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230f0'/%3E%3Cstop offset='.25' stop-color='%23080'/%3E%3Cstop offset='.75' stop-color='%23080'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23x)'/%3E%3Crect width='100' height='100' fill='url(%23y)' style='mix-blend-mode:screen'/%3E%3C/svg%3E" preserveAspectRatio="none" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="26" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="goo">
-          <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -9" />
-        </filter>
-      </defs>
-      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
-      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></symbol>
       <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" /></symbol>
       <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.8 2.3 4.5 5 4.8" /></symbol>
-      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" /></symbol>
-      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l9.5 9.5-8 8z" /><circle cx="7.5" cy="8.5" r="1.3" /></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></symbol>
-      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></symbol>
-      <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 18c2-1 3-3 3-6H5V6h6v6c0 4-2 6.5-6 7zM14 18c2-1 3-3 3-6h-3V6h6v6c0 4-2 6.5-6 7z" /></symbol>
     </svg>
 
     <a class="skip" href="#work">Skip to work</a>
 
-    {design.showDoodles && (
-      <div class="loader" id="loader" aria-hidden="true">
-        <span class="loader-mark" id="loader-mark">{initials}</span>
-        <span class="loader-count"><span id="loader-num">0</span>%</span>
+    <header class="nav">
+      <div class="nav-inner">
+        <a href="#top" class="logo" aria-label={`${site.name}, back to top`}>{firstName}<span>.</span></a>
+        <nav class="nav-links" aria-label="Sections">
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        </nav>
+        <a href="#contact" class="btn btn-outline btn-sm">{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
       </div>
-    )}
-
-    <header class="nav glass" id="nav">
-      <a href="#top" class="logo" id="logo" aria-label={`${site.name}, back to top`}>{initials}</a>
-      <nav class="nav-links" aria-label="Sections">
-        {sections.map((s) => <a href={`#${s.id}`}>{s.label}</a>)}
-      </nav>
-      <a href="#contact" class="btn btn-gold btn-sm">{site.ctaText}</a>
     </header>
 
     <main id="top">
       <!-- ================= HERO ================= -->
-      <section class="hero" aria-labelledby="hero-name">
-        <div class="hero-media" aria-hidden="true">
-          {heroClips.map((v, i) => (
-            <video class={`hero-clip${i === 0 ? ' is-on' : ''}`} data-src={v.video} poster={v.poster || undefined} muted loop playsinline preload="none"></video>
-          ))}
-          <div class="hero-scrim"></div>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-kicker enter" style="--i:0">{site.role} for {site.niches.slice(0, 2).join(' & ')} brands</p>
+          <h1 id="hero-title" class="hero-title enter" style="--i:1">Videos people<br /><em>stop scrolling</em> for.</h1>
+          <p class="hero-sub enter" style="--i:2">
+            Unboxings, reviews and product ads filmed by {site.name}.
+            {brandList.length > 0 && <> Made for {brands.length} brands so far, including {brandList.slice(0, 2).join(' and ')}.</>}
+          </p>
+          <div class="hero-actions enter" style="--i:3">
+            <a href="#work" class="btn btn-dark">See my work <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            <a href="#rates" class="btn btn-outline">View rates</a>
+          </div>
         </div>
 
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <p class="meta rise" style="--i:0">
-              <span class="live"><i></i>Open for projects</span>
-              <span class="sep" aria-hidden="true"></span>
-              <span><svg class="ico" aria-hidden="true"><use href="#i-pin" /></svg>{site.location}</span>
-            </p>
-            <h1 id="hero-name" class="hero-name">
-              <span class="rise" style="--i:1">{firstName}</span>
-              {lastName && <em class="rise" style="--i:2">{lastName}</em>}
-            </h1>
-            <p class="hero-line rise" style="--i:3">
-              <span>{site.role} for</span>
-              {gooWords.length > 0 && (
-                <span class="goo" data-goo={JSON.stringify(gooWords)}>
-                  <span class="sr-only">{gooWords.join(', ')}</span>
-                  <span class="goo-sizer" aria-hidden="true">{gooWords.reduce((a, b) => (b.length > a.length ? b : a), '')}</span>
-                  <span class="goo-stage" aria-hidden="true"><span class="goo-a">{gooWords[0]}</span><span class="goo-b"></span></span>
+        <div class="hero-stage enter" style="--i:4">
+          <canvas class="silk" data-silk="light" aria-hidden="true"></canvas>
+          <div class="phones">
+            {heroSide[0] && (
+              <button class="phone phone-side phone-left" data-video={heroSide[0].video} data-title={heroSide[0].title} aria-label={`Play ${heroSide[0].title}`}>
+                <span class="phone-screen"><img src={heroSide[0].poster} alt="" width="360" height="640" loading="lazy" /></span>
+              </button>
+            )}
+            {heroMain && (
+              <button class="phone phone-main" data-video={heroMain.video} data-title={heroMain.title} aria-label={`Play ${heroMain.title}${heroMain.brand ? ' for ' + heroMain.brand : ''}`}>
+                <span class="phone-screen">
+                  <video class="phone-video" data-src={heroMain.video} poster={heroMain.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
+                  <span class="phone-notch" aria-hidden="true"></span>
+                  {heroMain.brand && <span class="phone-tag">{heroMain.brand}</span>}
                 </span>
-              )}
-            </p>
-            <div class="hero-actions rise" style="--i:4">
-              <a href="#work" class="btn glass glass-btn"><svg class="ico" aria-hidden="true"><use href="#i-play" /></svg>Watch my work</a>
-              <a href="#contact" class="btn btn-gold">{site.ctaText}</a>
-            </div>
+              </button>
+            )}
+            {heroSide[1] && (
+              <button class="phone phone-side phone-right" data-video={heroSide[1].video} data-title={heroSide[1].title} aria-label={`Play ${heroSide[1].title}`}>
+                <span class="phone-screen"><img src={heroSide[1].poster} alt="" width="360" height="640" loading="lazy" /></span>
+              </button>
+            )}
           </div>
-
-          {heroReels.length > 0 && (
-            <div class="hero-reels rise" style="--i:3">
-              {heroReels.map((v, i) => (
-                <button class="reel-mini glass" data-video={v.video} data-title={v.title} style={`--n:${i}`} aria-label={`Play ${v.title}${v.brand ? ' for ' + v.brand : ''}`}>
-                  <img src={v.poster} alt="" width="360" height="640" loading="lazy" />
-                  {v.brand && <span class="reel-tag glass">{v.brand}</span>}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
       <!-- ================= BRANDS ================= -->
       {brands.length > 0 && (
-        <section class="brands" aria-label="Brands I've worked with">
-          <p class="brands-title">Brands I've made content for</p>
+        <section class="brands" aria-label="Brands I've made content for">
+          <p class="label">Made content for</p>
           <div class="marquee" style={`--count:${brands.length}`}>
             <ul class="marquee-track">
               {[...brands, ...brands].map((b, i) => (
                 <li class="brand" aria-hidden={i >= brands.length ? 'true' : undefined}>
-                  {b.logo ? <img src={b.logo} alt={b.name} width="120" height="72" loading="lazy" /> : <span>{b.name}</span>}
+                  {b.logo ? <img src={b.logo} alt={b.name} width="120" height="64" loading="lazy" /> : <span>{b.name}</span>}
                 </li>
               ))}
             </ul>
@@ -191,29 +156,41 @@ const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.
         </section>
       )}
 
+      <!-- ================= STATEMENT / ABOUT ================= -->
+      {site.about && (
+        <section class="section statement" id="about" aria-labelledby="about-title">
+          <div class="statement-grid">
+            <h2 id="about-title" class="display">Content that feels like a friend's <em>recommendation</em></h2>
+            <p class="statement-side">{site.about}</p>
+          </div>
+          <ul class="pillars">
+            <li><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
+            <li><h3>Talking-head reviews</h3><p>Natural, unscripted reviews that sound like a person, not an ad.</p></li>
+            <li><h3>Product photos</h3><p>Editorial and lifestyle stills for your feed, site and ads.</p></li>
+          </ul>
+          {site.stats?.length > 0 && (
+            <dl class="stats">
+              {site.stats.map((s) => <div><dd>{s.value}</dd><dt>{s.label}</dt></div>)}
+            </dl>
+          )}
+        </section>
+      )}
+
       <!-- ================= WORK ================= -->
       {videos.length > 0 && (
         <section class="section" id="work" aria-labelledby="work-title">
           <header class="sec-head">
-            <p class="kicker">Selected work</p>
-            <h2 id="work-title" class="sec-title">Videos I've <em>created</em></h2>
+            <h2 id="work-title" class="display">Selected <em>work</em></h2>
+            {usedCategories.length > 1 && (
+              <div class="chips" role="group" aria-label="Filter videos by category">
+                <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+                {usedCategories.map((c) => <button class="chip" data-filter={c.name} aria-pressed="false">{c.name}</button>)}
+              </div>
+            )}
           </header>
-
-          {usedCategories.length > 1 && (
-            <div class="lens-bar glass" role="group" aria-label="Filter videos by category" data-lens>
-              <span class="lens" aria-hidden="true"></span>
-              <button class="lens-item is-active" data-filter="all" aria-pressed="true">All <span>{videos.length}</span></button>
-              {usedCategories.map((c) => (
-                <button class="lens-item" data-filter={c.name} aria-pressed="false">
-                  {c.name} <span>{videos.filter((v) => v.categories.includes(c.name)).length}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
           <ul class="reels">
-            {videos.map((v, i) => (
-              <li class="reel reveal" data-categories={JSON.stringify(v.categories)} style={`--i:${i % 4}`}>
+            {videos.map((v) => (
+              <li class="reel" data-categories={JSON.stringify(v.categories)}>
                 <button class="reel-frame" data-video={v.video || undefined} data-title={v.title}
                   aria-label={v.video ? `Play ${v.title}${v.brand ? ' for ' + v.brand : ''}` : `${v.title} (coming soon)`} disabled={!v.video}>
                   {v.video ? (
@@ -221,65 +198,53 @@ const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.
                   ) : (
                     <span class="reel-empty">Video coming soon</span>
                   )}
-                  {v.badge && <span class="badge glass">{v.badge}</span>}
-                  {v.video && <span class="play glass" aria-hidden="true"><svg><use href="#i-play" /></svg></span>}
+                  {v.badge && <span class="badge">{v.badge}</span>}
+                  {v.video && <span class="play" aria-hidden="true"><svg><use href="#i-play" /></svg></span>}
                 </button>
                 <p class="reel-meta"><span>{v.title}</span>{v.brand && <small>{v.brand}</small>}</p>
               </li>
             ))}
           </ul>
-          <p class="sec-cta"><a href="#contact" class="link">Want videos like these? Let's talk <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></p>
         </section>
       )}
 
-      <!-- ================= PHOTOS (React island: Glass Folder Cards) ================= -->
+      <!-- ================= PHOTOS ================= -->
       {photos.length > 0 && (
         <section class="section" id="photos" aria-labelledby="photos-title">
           <header class="sec-head">
-            <p class="kicker">Stills</p>
-            <h2 id="photos-title" class="sec-title">Product &amp; lifestyle <em>photos</em></h2>
-            <p class="sec-sub">One folder per brand. Hover to peek, click to open, then pick a photo.</p>
+            <h2 id="photos-title" class="display">Product &amp; lifestyle <em>photos</em></h2>
           </header>
-          <PhotoFolders client:visible photos={photos.map((p) => ({ image: p.image, caption: p.caption, alt: p.alt }))} />
-        </section>
-      )}
-
-      <!-- ================= ABOUT ================= -->
-      {site.about && (
-        <section class="section about" id="about" aria-labelledby="about-title">
-          {heroClips[1]?.poster && <img class="about-bg" src={heroClips[1].poster} alt="" width="720" height="1280" loading="lazy" aria-hidden="true" />}
-          <div class="about-grid">
-            <div class="about-card glass reveal">
-              <p class="kicker">About me</p>
-              <h2 id="about-title" class="sec-title">The person behind the <em>camera</em></h2>
-              <p class="about-text">{site.about}</p>
-              <ul class="chips">{site.niches.map((n) => <li class="glass">{n}</li>)}</ul>
-            </div>
-            {site.stats?.length > 0 && (
-              <dl class="stats">
-                {site.stats.map((s, i) => <div class="stat glass reveal" style={`--i:${i}`}><dd>{s.value}</dd><dt>{s.label}</dt></div>)}
-              </dl>
-            )}
-          </div>
+          <ul class="photos" data-more-list>
+            {photos.map((p, i) => (
+              <li hidden={i >= PHOTOS_FIRST ? true : undefined} data-more-item={i >= PHOTOS_FIRST ? '' : undefined}>
+                <button class="photo" data-photo={p.image} aria-label={`Open photo: ${p.alt || p.caption || 'portfolio photo'}`}>
+                  <img src={p.image} alt={p.alt || p.caption || `Photo by ${site.name}`} loading="lazy" />
+                  {p.caption && <span class="photo-tag">{p.caption}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {photos.length > PHOTOS_FIRST && (
+            <p class="more"><button class="btn btn-outline" data-more aria-expanded="false">Show all {photos.length} photos</button></p>
+          )}
         </section>
       )}
 
       <!-- ================= RATES ================= -->
       {offers.length > 0 && (
-        <section class="section" id="offers" aria-labelledby="offers-title">
+        <section class="section" id="rates" aria-labelledby="rates-title">
           <header class="sec-head">
-            <p class="kicker">Rates</p>
-            <h2 id="offers-title" class="sec-title">{offersData.heading}</h2>
+            <h2 id="rates-title" class="display">{offersData.heading}</h2>
           </header>
           <ul class="offers">
-            {offers.map((o, i) => (
-              <li class={`offer glass reveal${o.highlight ? ' is-hl' : ''}`} style={`--i:${i % 3}`}>
+            {offers.map((o) => (
+              <li class={`offer${o.highlight ? ' is-hl' : ''}`}>
                 {o.highlight && <span class="hl">{o.highlight}</span>}
                 <h3>{o.title}</h3>
                 {o.price && <p class="price">{o.price}</p>}
                 <p class="offer-desc">{o.description}</p>
                 {o.includes?.length > 0 && <ul class="includes">{o.includes.map((x) => <li><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg>{x}</li>)}</ul>}
-                <a class={`btn ${o.highlight ? 'btn-gold' : 'glass glass-btn'}`} href={mail(`${o.title}, collab with ${firstName}`)}>Book this</a>
+                <a class={`btn ${o.highlight ? 'btn-light' : 'btn-outline'}`} href={mail(`${o.title}, collab with ${firstName}`)}>Book this</a>
               </li>
             ))}
           </ul>
@@ -290,12 +255,11 @@ const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.
       {testimonials.length > 0 && (
         <section class="section" id="reviews" aria-labelledby="reviews-title">
           <header class="sec-head">
-            <p class="kicker">Kind words</p>
-            <h2 id="reviews-title" class="sec-title">What brands <em>say</em></h2>
+            <h2 id="reviews-title" class="display">What brands <em>say</em></h2>
           </header>
           <ul class="reviews">
-            {testimonials.map((t, i) => (
-              <li class="review glass reveal" style={`--i:${i % 4}`}>
+            {testimonials.map((t) => (
+              <li class="review">
                 <blockquote>“{t.quote}”</blockquote>
                 <p class="who">{t.name}{t.brand && <span>, {t.brand}</span>}</p>
               </li>
@@ -306,40 +270,32 @@ const tabs = [...sections.filter((s) => ['work', 'photos', 'offers'].includes(s.
 
       <!-- ================= CONTACT ================= -->
       <section class="contact" id="contact" aria-labelledby="contact-title">
-        {heroClips[0] && <video class="contact-bg" data-src={heroClips[0].video} poster={heroClips[0].poster} muted loop playsinline preload="none" aria-hidden="true"></video>}
-        <div class="contact-scrim" aria-hidden="true"></div>
+        <canvas class="silk" data-silk="dark" aria-hidden="true"></canvas>
         <div class="contact-inner">
-          <p class="kicker">Let's work together</p>
-          <h2 id="contact-title" class="contact-title reveal">{site.contactHeading}</h2>
-          <p class="contact-text reveal" style="--i:1">{site.contactText}</p>
-          <div class="contact-actions reveal" style="--i:2">
-            <a class="btn btn-gold" href={mail(`Collab with ${firstName}`)}><svg class="ico" aria-hidden="true"><use href="#i-mail" /></svg>Email me</a>
-            {site.instagram && <a class="btn glass glass-btn" href={site.instagram} target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-instagram" /></svg>DM on Instagram</a>}
-            <button class="btn glass glass-btn" type="button" data-copy={site.email}>Copy email</button>
+          <p class="contact-kicker">Let's work together</p>
+          <h2 id="contact-title" class="contact-title">{site.contactHeading}</h2>
+          <p class="contact-text">{site.contactText}</p>
+          <div class="contact-actions">
+            <a class="btn btn-light" href={mail(`Collab with ${firstName}`)}><svg class="ico" aria-hidden="true"><use href="#i-mail" /></svg>Email me</a>
+            {site.instagram && <a class="btn btn-ghost-light" href={site.instagram} target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-instagram" /></svg>DM on Instagram</a>}
+            <button class="btn btn-ghost-light" type="button" data-copy={site.email}>Copy email</button>
           </div>
           <p class="contact-email" translate="no">{site.email}</p>
-          {site.tiktok && <p class="contact-more"><a class="link" href={site.tiktok} target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tiktok" /></svg>TikTok</a></p>}
         </div>
       </section>
     </main>
 
     <footer class="footer">
       <span>© {year} {site.name}</span>
-      <a href="#top">Back to top ↑</a>
+      <span class="footer-links">
+        {site.instagram && <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>}
+        {site.tiktok && <a href={site.tiktok} target="_blank" rel="noopener">TikTok</a>}
+        <a href="#top">Back to top ↑</a>
+      </span>
     </footer>
 
-    <!-- Phone: liquid glass tab bar with a sliding lens (recording 01) -->
-    <nav class="tabbar glass" aria-label="Quick navigation" data-lens>
-      <span class="lens" aria-hidden="true"></span>
-      {tabs.map((t, i) => (
-        <a class={`tab lens-item${i === 0 ? ' is-active' : ''}`} href={`#${t.id}`} data-tab={t.id}>
-          <svg class="ico" aria-hidden="true"><use href={`#i-${t.icon}`} /></svg><span>{t.label}</span>
-        </a>
-      ))}
-    </nav>
-
     <dialog class="lightbox" aria-label="Media viewer">
-      <button class="lightbox-close glass" aria-label="Close">×</button>
+      <button class="lightbox-close" aria-label="Close">×</button>
       <div class="lightbox-body"></div>
     </dialog>
 

@@ -187,15 +187,15 @@ collections:
             label: Background texture
             widget: select
             options:
-              - { label: Fine film grain, value: grain }
               - { label: Plain, value: plain }
+              - { label: Fine film grain, value: grain }
           - { name: paperColor, label: Background color, widget: color }
-          - { name: inkColor, label: Text color, widget: color }
-          - { name: accentColor, label: "Gold accent (surname, buttons, prices, highlights)", widget: color }
-          - { name: secondColor, label: "Live dot (the 'Open for projects' dot)", widget: color }
-          - { name: noteColor, label: Card surface color, widget: color }
+          - { name: inkColor, label: "Text & dark buttons color", widget: color }
+          - { name: accentColor, label: "Warm accent (silk ribbon, prices, highlights)", widget: color }
+          - { name: secondColor, label: "Cool accent (the blue edge of the silk ribbon)", widget: color }
+          - { name: noteColor, label: Card color, widget: color }
           - name: headingFont
             label: Headline font
             widget: select
-            options: [Instrument Serif, Playfair Display, Fraunces, EB Garamond, Bricolage Grotesque]
-          - { name: showDoodles, label: "Show the intro loader (0–100%)", widget: boolean, default: true }
+            options: [Geist, Inter Tight, Manrope, DM Sans]
+          - { name: showDoodles, label: "Animate the silk ribbon", widget: boolean, default: true }
