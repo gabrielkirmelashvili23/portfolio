@@ -574,3 +574,7 @@ html[data-theme='dark'] .offer.is-hl .hl { background: #0b0b0c; color: #fff; }
 .contact .btn-ghost-light { position: relative; isolation: isolate; border-color: transparent; background: rgb(255 255 255 / 0.06); -webkit-backdrop-filter: blur(3px) saturate(1.6); backdrop-filter: blur(3px) saturate(1.6); box-shadow: inset 1.5px 1.5px 0.5px -1px rgb(255 255 255 / 0.75), inset -1.5px -1.5px 0.5px -1px rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 0 14px 2px rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.6); }
 .contact .btn-ghost-light:hover { background: rgb(255 255 255 / 0.12); border-color: transparent; }
 html.lg .contact .btn-ghost-light { -webkit-backdrop-filter: url(#lg-btn) saturate(1.8) brightness(1.1); backdrop-filter: url(#lg-btn) saturate(1.8) brightness(1.1); }
+
+/* Work-with-me sheet: no visible scrollbar (it still scrolls on short screens) */
+.chat, .lightbox { scrollbar-width: none; -ms-overflow-style: none; }
+.chat::-webkit-scrollbar, .lightbox::-webkit-scrollbar { display: none; }
