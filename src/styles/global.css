@@ -119,7 +119,7 @@ em { font-family: var(--font-serif); font-style: italic; font-weight: 400; lette
 [data-theme='dark'] .theme-toggle .ico-sun { display: block; }
 /* Logo, by the 2X rule: letters X (cap height 0.7em), mark 2X, gap X/2 */
 .logo { display: inline-flex; align-items: center; gap: 0.35em; font-weight: 600; font-size: 1.15rem; line-height: 1; letter-spacing: -0.03em; text-decoration: none; padding: 0.4rem 0; }
-.logo-mark { width: 1.4em; height: 1.4em; flex: none; transition: rotate 0.5s var(--ease); }
+.logo-mark { width: 1.4em; height: 1.4em; flex: none; color: var(--ink); transition: rotate 0.5s var(--ease); }
 .logo:hover .logo-mark { rotate: -8deg; }
 
 .nav-links { display: flex; gap: clamp(0.75rem, 2.4vw, 2rem); font-size: 0.9rem; }
@@ -530,3 +530,47 @@ html:not(.js) .focus-sticky, .focus.is-still .focus-sticky { position: static; h
 .statement .display { max-width: 18ch; }
 
 .chat-photo { height: auto; align-self: flex-start; }
+
+/* ===== Round 6: readable dark mode, calmer colours, smoother swaps, real glass ===== */
+/* Light buttons and tags keep dark text in both themes */
+.btn-light, .hl { color: #0b0b0c; }
+.offer.is-hl .btn { background: #fff; color: #0b0b0c; border-color: #fff; }
+.offer.is-hl .btn:hover { background: #e9e9e6; }
+/* Rates: no orange glow or orange badges, just ink and white */
+.offer.is-hl::before { content: none; }
+.offer.is-hl { background: #121214; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+html[data-theme='dark'] .offer.is-hl { background: #f2f2f0; color: #0b0b0c; }
+html[data-theme='dark'] .offer.is-hl .offer-desc { color: #5c5c60; }
+html[data-theme='dark'] .offer.is-hl .includes { border-top-color: rgb(0 0 0 / 0.12); }
+html[data-theme='dark'] .offer.is-hl .includes .ico { color: #0b0b0c; }
+html[data-theme='dark'] .offer.is-hl .price s { color: #77777c; }
+html[data-theme='dark'] .offer.is-hl .btn { background: #0b0b0c; color: #fff; border-color: #0b0b0c; }
+html[data-theme='dark'] .offer.is-hl .hl { background: #0b0b0c; color: #fff; }
+.includes .ico { color: var(--ink); opacity: 0.55; }
+.offer.is-hl .includes .ico { opacity: 0.8; }
+.price .off { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); font-weight: 500; }
+.offer.is-hl .price .off { color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.deal { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+.deal strong { color: var(--ink); }
+.deal .shimmer { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink) !important; animation: none; }
+.deal-dot { background: #22c55e; box-shadow: 0 0 0 0 rgb(34 197 94 / 0.5); }
+/* Reviews: plain, upright type */
+.review blockquote { font: 500 1.15rem/1.45 var(--font-sans); letter-spacing: -0.01em; }
+.review blockquote::before { content: '\201C'; display: block; height: 1.6rem; margin-bottom: 0.4rem; font: 600 2.6rem/1 var(--font-sans); color: color-mix(in srgb, var(--ink) 25%, transparent); }
+#reviews-title em { font: inherit; }
+.review blockquote::before { content: none; }
+/* Work-with-me sheet: no corner glow, neutral focus ring */
+.chat-form::before { content: none; }
+.chat-title em { color: inherit; }
+.field input:focus-visible, .field textarea:focus-visible { border-color: color-mix(in srgb, var(--ink) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 8%, transparent); }
+/* Contact text a touch lower */
+.contact { padding-top: 9.5rem; }
+/* Hero word swap: the slot glides to the new word's width, so "brands" slides instead of jumping */
+.swap { white-space: nowrap; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.swap-word { justify-self: start; }
+/* Nav lens: glides on transform only */
+.nav-pill { will-change: transform; }
+/* Liquid glass buttons over the silk band (Chromium bends the colours behind them) */
+.contact .btn-ghost-light { position: relative; isolation: isolate; border-color: transparent; background: rgb(255 255 255 / 0.06); -webkit-backdrop-filter: blur(3px) saturate(1.6); backdrop-filter: blur(3px) saturate(1.6); box-shadow: inset 1.5px 1.5px 0.5px -1px rgb(255 255 255 / 0.75), inset -1.5px -1.5px 0.5px -1px rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 0 14px 2px rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.6); }
+.contact .btn-ghost-light:hover { background: rgb(255 255 255 / 0.12); border-color: transparent; }
+html.lg .contact .btn-ghost-light { -webkit-backdrop-filter: url(#lg-btn) saturate(1.8) brightness(1.1); backdrop-filter: url(#lg-btn) saturate(1.8) brightness(1.1); }

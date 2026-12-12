@@ -313,16 +313,18 @@ document.querySelectorAll('[data-copy]').forEach((btn) =>
 /* Nav: a liquid-glass lens that springs to the section on screen, stretching while it travels */
 const navLinks = [...document.querySelectorAll('.nav-links a')];
 const pill = document.querySelector('.nav-pill');
-const lens = { x: 0, v: 0, target: 0, w: 0, raf: 0, placed: false };
-const stepLens = () => {
-  const k = 380, c = 28, dt = 1 / 60;
-  const a = -k * (lens.x - lens.target) - c * lens.v;
-  lens.v += a * dt; lens.x += lens.v * dt;
-  const done = Math.abs(lens.x - lens.target) < 0.3 && Math.abs(lens.v) < 4;
+const lens = { x: 0, v: 0, target: 0, w: 0, raf: 0, placed: false, last: 0, lock: 0 };
+/* A near-critically damped spring, stepped by real frame time so it glides the same at 60 or 120 Hz */
+const stepLens = (now) => {
+  const dt = Math.min(0.032, lens.last ? (now - lens.last) / 1000 : 1 / 60); lens.last = now;
+  const k = 210, c = 27;
+  for (let s = 0; s < 2; s++) { const a = -k * (lens.x - lens.target) - c * lens.v; lens.v += a * dt / 2; lens.x += lens.v * dt / 2; }
+  const done = Math.abs(lens.x - lens.target) < 0.25 && Math.abs(lens.v) < 3;
   if (done) { lens.x = lens.target; lens.v = 0; }
   pill.style.setProperty('--x', `${lens.x.toFixed(2)}px`);
-  pill.style.setProperty('--sx', (1 + Math.min(Math.abs(lens.v) / 2600, 0.14)).toFixed(3));
+  pill.style.setProperty('--sx', (1 + Math.min(Math.abs(lens.v) / 3200, 0.12)).toFixed(3));
   lens.raf = done ? 0 : requestAnimationFrame(stepLens);
+  if (done) lens.last = 0;
 };
 const movePill = (link) => {
   if (!pill) return;
@@ -338,14 +340,21 @@ const movePill = (link) => {
 };
 const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 const spy = () => {
+  if (performance.now() < lens.lock) return;
   const mid = innerHeight * 0.4;
   let current = null;
   for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) current = s; }
   movePill(current ? navLinks.find((a) => a.getAttribute('href') === `#${current.id}`) : null);
 };
-addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+/* A click sends the lens straight to the link and holds it there while the page travels,
+   instead of hopping through every section on the way */
+let unlockTimer;
+navLinks.forEach((a) => a.addEventListener('click', () => { lens.lock = performance.now() + 4000; movePill(a); }));
+addEventListener('scroll', () => {
+  if (lens.lock) { clearTimeout(unlockTimer); unlockTimer = setTimeout(() => { lens.lock = 0; spy(); }, 220); }
+  requestAnimationFrame(spy);
+}, { passive: true });
 addEventListener('resize', () => { lens.w = 0; lens.placed = false; spy(); glassMaps(); });
-
 /* Liquid glass: displacement maps that bend whatever is behind the lens and the nav bar at their edges.
    Chromium renders SVG filters in backdrop-filter; other browsers keep the frosted fallback. */
 function glassMap(w, h, band) {
@@ -382,7 +391,8 @@ function glassMaps() {
       fe.setAttribute('href', glassMap(b.width, b.height, band));
       fe.setAttribute('width', b.width); fe.setAttribute('height', b.height);
     };
-    set('lg-lens', pill, 11);
+    set('lg-lens', pill, 20);
+    set('lg-btn', document.querySelector('.contact .btn-ghost-light'), 14);
     set('lg-bar', document.querySelector('.nav-inner'), 16);
     root.classList.add('lg');
   }, 60);
@@ -415,15 +425,19 @@ const swap = document.querySelector('.swap');
 if (swap && !reduceMotion) {
   const words = JSON.parse(swap.dataset.words || '[]');
   let n = 0;
+  const textW = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const pad = () => parseFloat(getComputedStyle(swap).paddingLeft) * 2;
   if (words.length > 1) setInterval(() => {
     if (document.hidden) return;
     const old = swap.querySelector('.swap-word');
+    swap.style.width = `${textW(old) + pad()}px`;
     const next = document.createElement('span');
     next.className = 'swap-word is-in';
     n = (n + 1) % words.length;
     next.textContent = words[n];
     swap.append(next);
-    requestAnimationFrame(() => requestAnimationFrame(() => { next.classList.remove('is-in'); old.classList.add('is-out'); }));
+    const w = textW(next) + pad();
+    requestAnimationFrame(() => requestAnimationFrame(() => { swap.style.width = `${w}px`; next.classList.remove('is-in'); old.classList.add('is-out'); }));
     setTimeout(() => old.remove(), 600);
   }, 2400);
 }
