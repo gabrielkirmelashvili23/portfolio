@@ -581,3 +581,51 @@ risers.forEach((el) => {
   el.classList.add('rise');
   rio.observe(el);
 });
+
+/* The sheet over the hero: the hero drifts at half speed underneath, and the sheet's top edge
+   bulges up with scroll speed (sides lift when scrolling back up), settling flat on a soft spring */
+const heroEl = document.querySelector('.hero');
+const edgePath = document.querySelector('.sheet-edge path');
+const finale = document.querySelector('.finale');
+const contactEl = document.querySelector('.finale .contact');
+const contactIn = document.querySelector('.finale .contact-inner');
+const footerEl = document.querySelector('[data-footer]');
+const placeStick = () => { if (contactEl) contactEl.style.setProperty('--stick', `${Math.min(0, innerHeight - contactEl.offsetHeight)}px`); };
+placeStick(); addEventListener('resize', placeStick);
+if (!reduceMotion) {
+  const edge = { b: 0, v: 0, lastY: scrollY, vel: 0, last: 0 };
+  const drawEdge = (b) => {
+    const H = 140, up = Math.max(0, b), dn = Math.max(0, -b);
+    const c = H - up, s = H - dn;
+    edgePath.setAttribute('d', `M0 ${H}V${s.toFixed(1)}C220 ${s.toFixed(1)} 330 ${c.toFixed(1)} 500 ${c.toFixed(1)}S780 ${s.toFixed(1)} 1000 ${s.toFixed(1)}V${H}Z`);
+  };
+  const frame = (now) => {
+    const dt = Math.min(0.05, edge.last ? (now - edge.last) / 1000 : 1 / 60); edge.last = now;
+    const y = scrollY, dy = y - edge.lastY; edge.lastY = y;
+    edge.vel += ((dy / (dt * 60)) - edge.vel) * 0.25;
+    if (heroEl) {
+      const hh = heroEl.offsetHeight;
+      if (y < hh * 1.2) heroEl.style.transform = `translate3d(0, ${(Math.max(0, y) * 0.45).toFixed(1)}px, 0)`;
+    }
+    if (edgePath) {
+      const r = edgePath.ownerSVGElement.getBoundingClientRect();
+      if (r.bottom > -50 && r.top < innerHeight + 50) {
+        const target = Math.max(-60, Math.min(120, edge.vel * 2.4));
+        const a = -150 * (edge.b - target) - 20 * edge.v;
+        edge.v += a * dt; edge.b += edge.v * dt;
+        if (Math.abs(edge.b) < 0.05 && Math.abs(edge.v) < 0.05 && Math.abs(target) < 0.05) edge.b = 0;
+        drawEdge(edge.b);
+      }
+    }
+    if (footerEl && contactIn) {
+      const fr = footerEl.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - fr.top) / Math.min(fr.height, innerHeight * 0.9)));
+      footerEl.style.setProperty('--p', p.toFixed(3));
+      contactIn.style.transform = p > 0 ? `translate3d(0, ${(-p * 60).toFixed(1)}px, 0) scale(${(1 - p * 0.12).toFixed(4)})` : '';
+      contactIn.style.opacity = (1 - p * 0.7).toFixed(3);
+      contactEl.style.setProperty('--cover', Math.min(1, p * 2.2).toFixed(3));
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
