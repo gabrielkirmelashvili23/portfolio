@@ -8,7 +8,6 @@ const FRAG = `
 precision mediump float;
 uniform vec2 r;
 uniform float t;
-uniform vec3 bg;
 uniform vec3 warm;
 uniform vec3 cool;
 uniform float dark;
@@ -38,14 +37,19 @@ void main() {
   vec2 uv = gl_FragCoord.xy / r;
   float xn = uv.x;
   uv.x *= (r.x / r.y) * 0.75;
-  vec3 col = bg;
+  // composite the folds "over" each other on a transparent canvas (premultiplied)
+  vec3 col = vec3(0.0);
+  float al = 0.0;
   vec4 a = ribbon(uv, xn, 0.0, 0.0, 0.11);
-  col = mix(col, a.rgb, a.a * 0.95);
+  float k = a.a * 0.95;
+  col = a.rgb * k + col * (1.0 - k); al = k + al * (1.0 - k);
   vec4 b = ribbon(uv, 1.0 - xn, 2.3, -0.09, 0.06);
-  col = mix(col, b.rgb, b.a * (0.7 + 0.2 * dark));
+  k = b.a * (0.7 + 0.2 * dark);
+  col = b.rgb * k + col * (1.0 - k); al = k + al * (1.0 - k);
   vec4 c2 = ribbon(uv, xn * 0.8 + 0.2, 4.1, 0.1, 0.035);
-  col = mix(col, c2.rgb, c2.a * (0.45 + 0.3 * dark));
-  gl_FragColor = vec4(col, 1.0);
+  k = c2.a * (0.45 + 0.3 * dark);
+  col = c2.rgb * k + col * (1.0 - k); al = k + al * (1.0 - k);
+  gl_FragColor = vec4(col, al);
 }`;
 
 const hex = (h) => {
@@ -55,7 +59,7 @@ const hex = (h) => {
 };
 
 export function mountSilk(canvas, { still = false } = {}) {
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
   if (!gl) { canvas.classList.add('silk-fallback'); return; }
   const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
@@ -73,8 +77,8 @@ export function mountSilk(canvas, { still = false } = {}) {
   const u = (n) => gl.getUniformLocation(prog, n);
 
   const css = getComputedStyle(document.documentElement);
-  const isDark = canvas.dataset.silk === 'dark';
-  gl.uniform3fv(u('bg'), isDark ? hex('#0b0b0c') : hex(css.getPropertyValue('--bg') || '#f4f4f2'));
+  const isDark = canvas.dataset.silk === 'dark' || document.documentElement.dataset.theme === 'dark';
+  gl.clearColor(0, 0, 0, 0);
   gl.uniform3fv(u('warm'), hex(css.getPropertyValue('--warm') || '#ff5a1f'));
   gl.uniform3fv(u('cool'), hex(css.getPropertyValue('--cool') || '#3557f6'));
   gl.uniform1f(u('dark'), isDark ? 1 : 0);
@@ -87,7 +91,7 @@ export function mountSilk(canvas, { still = false } = {}) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     gl.uniform2f(u('r'), w, h);
   };
-  const draw = (time) => { size(); gl.uniform1f(u('t'), time); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const draw = (time) => { size(); gl.uniform1f(u('t'), time); gl.uniform1f(u('dark'), canvas.dataset.silk === 'dark' || document.documentElement.dataset.theme === 'dark' ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
 
   const start = performance.now() - 18000; // begin mid-flow, not at a flat first frame
   if (still) { draw(18); addEventListener('resize', () => draw(18)); return; }

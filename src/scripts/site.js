@@ -98,6 +98,79 @@ document.querySelectorAll('[data-photo]').forEach((btn) =>
   }),
 );
 
+/* Light / dark switch (light by default, remembered) */
+const toggle = document.querySelector('[data-theme-toggle]');
+const syncToggle = () => {
+  const dark = root.dataset.theme === 'dark';
+  toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+};
+toggle?.addEventListener('click', () => {
+  root.classList.add('theme-anim');
+  if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme || 'light'); } catch {}
+  syncToggle();
+  dispatchEvent(new Event('resize')); // a still (reduced-motion) silk redraws for the new theme
+  setTimeout(() => root.classList.remove('theme-anim'), 450);
+});
+syncToggle();
+
+/* Let's chat: the message is emailed to Gabriel through FormSubmit */
+const chat = document.querySelector('.chat');
+const chatForm = chat?.querySelector('form');
+const chatStatus = chat?.querySelector('.chat-status');
+const topicField = chat?.querySelector('[data-chat-topic]');
+const messageField = chat?.querySelector('textarea');
+document.querySelectorAll('[data-chat]').forEach((el) =>
+  el.addEventListener('click', (e) => {
+    if (!chat) return;
+    e.preventDefault();
+    const topic = el.dataset.chat || '';
+    topicField.value = topic;
+    if (topic && !messageField.value) messageField.value = `Hi Gabriel! I'm interested in the ${topic}. `;
+    chatStatus.textContent = '';
+    chatStatus.className = 'chat-status';
+    chat.showModal();
+    root.classList.add('no-scroll');
+    setTimeout(() => chat.querySelector('input[name="name"]')?.focus(), 60);
+  }),
+);
+chat?.querySelector('[data-chat-close]').addEventListener('click', () => chat.close());
+chat?.addEventListener('click', (e) => { if (e.target === chat) chat.close(); });
+chat?.addEventListener('close', () => root.classList.remove('no-scroll'));
+chatForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = chatForm.querySelector('button[type="submit"]');
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  chatStatus.className = 'chat-status';
+  chatStatus.textContent = '';
+  try {
+    const res = await fetch(chatForm.dataset.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(chatForm))),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) === 'false') throw new Error(data.message || 'Send failed');
+    chatForm.reset();
+    chatStatus.classList.add('is-ok');
+    chatStatus.textContent = 'Sent! I’ll get back to you soon.';
+  } catch {
+    chatStatus.classList.add('is-err');
+    chatStatus.innerHTML = '';
+    chatStatus.append('Couldn’t send. Email me at ');
+    const a = document.createElement('a');
+    a.href = `mailto:${chatForm.action.split('/').pop()}`;
+    a.textContent = chatForm.action.split('/').pop();
+    chatStatus.append(a);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = label;
+  }
+});
+
 /* Copy email */
 document.querySelectorAll('[data-copy]').forEach((btn) =>
   btn.addEventListener('click', async () => {

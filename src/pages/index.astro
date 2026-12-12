@@ -23,6 +23,16 @@ const heroMain = playable[1] ?? playable[0];      // the clip on the big phone (
 const heroSide = playable.filter((v) => v !== heroMain).slice(0, 2);
 const usedCategories = categories.filter((c) => videos.some((v) => v.categories.includes(c.name)));
 const offers = offersData.offers ?? [];
+// A real discount: the shown price is lower, the normal price is crossed out beside it.
+const discount = Math.min(90, Math.max(0, Number(offersData.discountPercent) || 0));
+const priceParts = (price) => {
+  const m = price.match(/\$\s?([\d,]+)/);
+  if (!discount || !m) return { now: price };
+  const normal = Number(m[1].replace(/,/g, ''));
+  const lower = Math.max(5, Math.round((normal * (1 - discount / 100)) / 5) * 5);
+  return { now: price.replace(m[0], `$${lower}`), was: `$${normal}` };
+};
+const formAction = `https://formsubmit.co/${site.email}`;
 const PHOTOS_FIRST = 9;
 
 const fonts = {
@@ -74,7 +84,10 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontUrl} />
     {heroMain?.poster && <link rel="preload" as="image" href={heroMain.poster} fetchpriority="high" />}
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -84,6 +97,9 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" /></symbol>
       <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.8 2.3 4.5 5 4.8" /></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
     </svg>
 
     <a class="skip" href="#work">Skip to work</a>
@@ -94,7 +110,13 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         <nav class="nav-links" aria-label="Sections">
           {nav.map((n) => <a href={n.href}>{n.label}</a>)}
         </nav>
-        <a href="#contact" class="btn btn-outline btn-sm">{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <div class="nav-end">
+          <button class="theme-toggle" type="button" aria-label="Switch to dark mode" data-theme-toggle>
+            <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a href="#contact" class="btn btn-dark btn-sm" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </div>
       </div>
     </header>
 
@@ -118,22 +140,24 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
           <canvas class="silk" data-silk="light" aria-hidden="true"></canvas>
           <div class="phones">
             {heroSide[0] && (
-              <button class="phone phone-side phone-left" data-video={heroSide[0].video} data-title={heroSide[0].title} aria-label={`Play ${heroSide[0].title}`}>
-                <span class="phone-screen"><img src={heroSide[0].poster} alt="" width="360" height="640" loading="lazy" /></span>
+              <button class="device device-pro device-left" data-video={heroSide[0].video} data-title={heroSide[0].title} aria-label={`Play ${heroSide[0].title}`}>
+                <span class="device-screen"><img src={heroSide[0].poster} alt="" width="360" height="640" loading="lazy" /></span>
+                <img class="device-frame" src="/media/device/iphone-pro-burgundy.png" alt="" width="600" height="1227" />
               </button>
             )}
             {heroMain && (
-              <button class="phone phone-main" data-video={heroMain.video} data-title={heroMain.title} aria-label={`Play ${heroMain.title}${heroMain.brand ? ' for ' + heroMain.brand : ''}`}>
-                <span class="phone-screen">
+              <button class="device device-max" data-video={heroMain.video} data-title={heroMain.title} aria-label={`Play ${heroMain.title}${heroMain.brand ? ' for ' + heroMain.brand : ''}`}>
+                <span class="device-screen">
                   <video class="phone-video" data-src={heroMain.video} poster={heroMain.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
-                  <span class="phone-notch" aria-hidden="true"></span>
-                  {heroMain.brand && <span class="phone-tag">{heroMain.brand}</span>}
+                  {heroMain.brand && <span class="device-tag glass">{heroMain.brand}</span>}
                 </span>
+                <img class="device-frame" src="/media/device/iphone-pro-max-glacier.png" alt="" width="735" height="1500" fetchpriority="high" />
               </button>
             )}
             {heroSide[1] && (
-              <button class="phone phone-side phone-right" data-video={heroSide[1].video} data-title={heroSide[1].title} aria-label={`Play ${heroSide[1].title}`}>
-                <span class="phone-screen"><img src={heroSide[1].poster} alt="" width="360" height="640" loading="lazy" /></span>
+              <button class="device device-pro device-right" data-video={heroSide[1].video} data-title={heroSide[1].title} aria-label={`Play ${heroSide[1].title}`}>
+                <span class="device-screen"><img src={heroSide[1].poster} alt="" width="360" height="640" loading="lazy" /></span>
+                <img class="device-frame" src="/media/device/iphone-pro-burgundy.png" alt="" width="600" height="1227" />
               </button>
             )}
           </div>
@@ -235,18 +259,30 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         <section class="section" id="rates" aria-labelledby="rates-title">
           <header class="sec-head">
             <h2 id="rates-title" class="display">{offersData.heading}</h2>
+            {discount > 0 && (
+              <p class="deal glass"><span class="deal-dot" aria-hidden="true"></span>{offersData.discountLabel || 'Special offer'}: <strong>{discount}% off</strong> every package</p>
+            )}
           </header>
           <ul class="offers">
-            {offers.map((o) => (
-              <li class={`offer${o.highlight ? ' is-hl' : ''}`}>
-                {o.highlight && <span class="hl">{o.highlight}</span>}
-                <h3>{o.title}</h3>
-                {o.price && <p class="price">{o.price}</p>}
-                <p class="offer-desc">{o.description}</p>
-                {o.includes?.length > 0 && <ul class="includes">{o.includes.map((x) => <li><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg>{x}</li>)}</ul>}
-                <a class={`btn ${o.highlight ? 'btn-light' : 'btn-outline'}`} href={mail(`${o.title}, collab with ${firstName}`)}>Book this</a>
-              </li>
-            ))}
+            {offers.map((o) => {
+              const p = o.price ? priceParts(o.price) : null;
+              return (
+                <li class={`offer${o.highlight ? ' is-hl' : ''}`}>
+                  {o.highlight && <span class="hl">{o.highlight}</span>}
+                  <h3>{o.title}</h3>
+                  {p && (
+                    <p class="price">
+                      <span>{p.now}</span>
+                      {p.was && <s><span class="sr-only">Normally </span>{p.was}</s>}
+                      {p.was && <span class="off">−{discount}%</span>}
+                    </p>
+                  )}
+                  <p class="offer-desc">{o.description}</p>
+                  {o.includes?.length > 0 && <ul class="includes">{o.includes.map((x) => <li><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg>{x}</li>)}</ul>}
+                  <a class={`btn ${o.highlight ? 'btn-light' : 'btn-outline'}`} href={mail(`${o.title}, collab with ${firstName}`)} data-chat={o.title}>Book this</a>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -276,7 +312,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
           <h2 id="contact-title" class="contact-title">{site.contactHeading}</h2>
           <p class="contact-text">{site.contactText}</p>
           <div class="contact-actions">
-            <a class="btn btn-light" href={mail(`Collab with ${firstName}`)}><svg class="ico" aria-hidden="true"><use href="#i-mail" /></svg>Email me</a>
+            <a class="btn btn-light" href={mail(`Collab with ${firstName}`)} data-chat><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send me a message</a>
             {site.instagram && <a class="btn btn-ghost-light" href={site.instagram} target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-instagram" /></svg>DM on Instagram</a>}
             <button class="btn btn-ghost-light" type="button" data-copy={site.email}>Copy email</button>
           </div>
@@ -293,6 +329,29 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         <a href="#top">Back to top ↑</a>
       </span>
     </footer>
+
+    <dialog class="chat" aria-labelledby="chat-title">
+      <button class="chat-close" type="button" aria-label="Close" data-chat-close>×</button>
+      <div class="chat-side">
+        <h2 id="chat-title" class="chat-title">Let's <em>chat!</em></h2>
+        <p class="chat-lead">Tell me about your product and what you have in mind. Your message goes straight to my inbox, and I usually reply within a day.</p>
+        {site.photo && <img class="chat-photo" src={site.photo} alt={`${site.name}`} width="320" height="400" loading="lazy" />}
+      </div>
+      <form class="chat-form glass" method="post" action={formAction} data-endpoint={`https://formsubmit.co/ajax/${site.email}`}>
+        <input type="hidden" name="_subject" value={`New message from your portfolio`} />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="Package" value="" data-chat-topic />
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" required placeholder="Alex Morgan…" /></label>
+        <label class="field"><span>Your work email</span><input name="email" type="email" autocomplete="email" spellcheck="false" required placeholder="alex@brand.com…" /></label>
+        <label class="field"><span>Message</span><textarea name="message" rows="5" required placeholder="Hi Gabriel! We'd love a video for…"></textarea></label>
+        <div class="chat-actions">
+          <p class="chat-status" role="status" aria-live="polite"></p>
+          <button class="btn btn-dark" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send message</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog class="lightbox" aria-label="Media viewer">
       <button class="lightbox-close" aria-label="Close">×</button>
