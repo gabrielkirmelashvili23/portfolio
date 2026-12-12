@@ -118,6 +118,11 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
     </svg>
 
+    <svg class="lg-defs" aria-hidden="true" focusable="false">
+      <filter id="lg-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter>
+      <filter id="lg-bar" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G" /></filter>
+    </svg>
+
     <a class="skip" href="#work">Skip to work</a>
 
     <header class="nav">
@@ -132,8 +137,11 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         </nav>
         <div class="nav-end">
           <button class="theme-toggle" type="button" aria-label="Switch to dark mode" data-theme-toggle>
-            <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon" /></svg>
-            <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="tt" viewBox="0 0 24 24" aria-hidden="true">
+              <mask id="tt-mask"><rect x="-6" y="-6" width="36" height="36" fill="#fff" /><circle class="tt-cut" cx="17" cy="7.5" r="5.2" fill="#000" /></mask>
+              <circle class="tt-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tt-mask)" />
+              <g class="tt-rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" /></g>
+            </svg>
           </button>
           <a href="#contact" class="btn btn-dark btn-sm nav-cta" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
           <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-btn>
@@ -211,12 +219,21 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         </section>
       )}
 
+      <!-- ================= FOCUS: one sentence, filled in by the scroll ================= -->
+      {site.about && (
+        <section class="focus" id="about" aria-label="About me">
+          <div class="focus-sticky">
+            <p class="focus-kicker">A little about me</p>
+            <p class="focus-text" data-focus>{site.about}</p>
+          </div>
+        </section>
+      )}
+
       <!-- ================= STATEMENT / ABOUT ================= -->
       {site.about && (
-        <section class="section statement" id="about" aria-labelledby="about-title">
+        <section class="section statement" aria-labelledby="about-title">
           <div class="statement-grid">
             <h2 id="about-title" class="display">Content that feels like a friend's <em>recommendation</em></h2>
-            <p class="statement-side">{site.about}</p>
           </div>
           <ul class="pillars">
             <li><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
@@ -363,7 +380,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       <span class="footer-copy">© {year} {site.name}. All rights reserved.</span>
     </footer>
 
-    <dialog class="chat" aria-labelledby="chat-title">
+    <dialog class="chat" aria-labelledby="chat-title" data-lenis-prevent>
       <button class="chat-close" type="button" aria-label="Close" data-chat-close>×</button>
       <div class="chat-side">
         <h2 id="chat-title" class="chat-title">Let's <em>chat!</em></h2>
@@ -388,7 +405,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
 
     <div class="toast glass-panel" role="status" aria-live="polite" hidden><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg><span class="toast-text"></span></div>
 
-    <dialog class="lightbox" aria-label="Media viewer">
+    <dialog class="lightbox" aria-label="Media viewer" data-lenis-prevent>
       <button class="lightbox-close" aria-label="Close">×</button>
       <div class="lightbox-body"></div>
     </dialog>

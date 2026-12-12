@@ -267,10 +267,10 @@ em { font-family: var(--font-serif); font-style: italic; font-weight: 400; lette
 .review .who span { color: var(--muted); font-weight: 400; }
 
 /* ---------- Contact (dark silk band) ---------- */
-.contact { position: relative; isolation: isolate; overflow: hidden; margin-top: -6rem; padding-top: 4rem; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent) 0, color-mix(in srgb, #0b0b0c 55%, transparent) 4.5rem, #0b0b0c 10rem); color: #fff; }
+.contact { position: relative; isolation: isolate; overflow: hidden; margin-top: -9rem; padding-top: 8.25rem; background: linear-gradient(to bottom, rgb(11 11 12 / 0) 0rem, rgb(11 11 12 / 0.002) 1.38rem, rgb(11 11 12 / 0.016) 2.75rem, rgb(11 11 12 / 0.049) 4.12rem, rgb(11 11 12 / 0.104) 5.5rem, rgb(11 11 12 / 0.18) 6.88rem, rgb(11 11 12 / 0.275) 8.25rem, rgb(11 11 12 / 0.384) 9.62rem, rgb(11 11 12 / 0.5) 11rem, rgb(11 11 12 / 0.616) 12.38rem, rgb(11 11 12 / 0.725) 13.75rem, rgb(11 11 12 / 0.82) 15.12rem, rgb(11 11 12 / 0.896) 16.5rem, rgb(11 11 12 / 0.951) 17.88rem, rgb(11 11 12 / 0.984) 19.25rem, rgb(11 11 12 / 0.998) 20.62rem, rgb(11 11 12) 22rem); color: #fff; }
 #reviews, #rates { position: relative; z-index: 2; }
 .contact-inner { position: relative; z-index: 1; }
-.contact .silk { z-index: -1; opacity: 0.95; -webkit-mask-image: linear-gradient(to bottom, transparent 6rem, #000 18rem), linear-gradient(100deg, rgb(0 0 0 / 0.22) 0%, rgb(0 0 0 / 0.3) 45%, #000 85%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 6rem, #000 18rem), linear-gradient(100deg, rgb(0 0 0 / 0.22) 0%, rgb(0 0 0 / 0.3) 45%, #000 85%); mask-composite: intersect; }
+.contact .silk { z-index: -1; opacity: 0.95; -webkit-mask-image: linear-gradient(to bottom, transparent 11rem, #000 27rem), linear-gradient(100deg, rgb(0 0 0 / 0.22) 0%, rgb(0 0 0 / 0.3) 45%, #000 85%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 11rem, #000 27rem), linear-gradient(100deg, rgb(0 0 0 / 0.22) 0%, rgb(0 0 0 / 0.3) 45%, #000 85%); mask-composite: intersect; }
 .contact-inner { width: min(100% - 2 * var(--gutter), var(--max)); margin: 0 auto; padding: clamp(5rem, 13vw, 10rem) 0; }
 .contact-kicker { font: italic 400 1.35rem/1.2 var(--font-serif); color: rgb(255 255 255 / 0.8); }
 .contact-title { margin-top: 0.75rem; max-width: 16ch; font-weight: 500; font-size: clamp(2.6rem, 6.6vw, 5.8rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
@@ -309,7 +309,7 @@ em { font-family: var(--font-serif); font-style: italic; font-weight: 400; lette
 .chat {
   width: min(100% - 1.5rem, 64rem); max-width: none; max-height: min(92dvh, 46rem); margin: auto; padding: clamp(1.5rem, 4vw, 3rem);
   border: 0; border-radius: 2rem; color: var(--ink);
-  background: color-mix(in srgb, var(--card) 82%, transparent);
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
   -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 40px 100px -30px rgb(0 0 0 / 0.5);
   overscroll-behavior: contain;
@@ -323,8 +323,8 @@ em { font-family: var(--font-serif); font-style: italic; font-weight: 400; lette
 .chat-title { font-weight: 500; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
 .chat-title em { font-size: 1.08em; color: var(--warm); }
 .chat-lead { margin-top: 1rem; max-width: 26rem; color: var(--muted); }
-.chat-photo { margin-top: auto; width: min(60%, 15rem); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem; rotate: -3deg; box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.45); }
-.chat-form { position: relative; display: grid; gap: 1rem; align-content: start; padding: clamp(1.25rem, 3vw, 1.75rem); border-radius: 1.5rem; isolation: isolate; overflow: hidden; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.chat-photo { margin-top: clamp(1.5rem, 4vh, 2.25rem); width: min(44%, 10.5rem); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem; rotate: -3deg; box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.45); }
+.chat-form { position: relative; display: grid; gap: 1rem; align-content: start; padding: clamp(1.25rem, 3vw, 1.75rem); border-radius: 1.5rem; isolation: isolate; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent), 0 18px 40px -28px rgb(0 0 0 / 0.35); }
 .chat-form::before { content: ''; position: absolute; z-index: -1; inset: -40% -20% auto auto; width: 70%; height: 80%; background: radial-gradient(closest-side, color-mix(in srgb, var(--warm) 35%, transparent), transparent), radial-gradient(closest-side at 30% 70%, color-mix(in srgb, var(--cool) 28%, transparent), transparent); filter: blur(20px); }
 .field { display: grid; gap: 0.4rem; font-size: 0.85rem; font-weight: 500; }
 .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 0.9rem; background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink); font: 400 1rem/1.4 var(--font-sans); transition: border-color 0.2s, box-shadow 0.2s; }
@@ -470,3 +470,63 @@ html[data-theme='dark'] .reel-frame.is-loading::after { background-color: #1c1c1
   .swap-word, .phones, .nav-pill { transition: none; }
 }
 .toast[hidden], .menu[hidden] { display: none; }
+
+/* ---------- Grain over the light-to-dark fade: dithers away colour bands on IPS/8-bit panels ---------- */
+.contact::before { content: ''; position: absolute; inset: 0 0 auto; height: 30rem; z-index: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.3) 4rem, #000 11rem, #000 65%, transparent); mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.3) 4rem, #000 11rem, #000 65%, transparent); }
+
+/* ---------- Smooth scroll (Lenis) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+/* ---------- Liquid glass (real refraction where the browser can do it) ---------- */
+.nav-pill { left: 0; right: auto; width: var(--w, 4.5rem); height: 2.7rem; z-index: 2; pointer-events: none;
+  transform: translateX(var(--x, 0px)) scaleX(var(--sx, 1)); transition: opacity 0.25s;
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.7) brightness(1.06); backdrop-filter: blur(1.5px) saturate(1.7) brightness(1.06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 1px rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 0 -6px 14px rgb(0 0 0 / 0.08), 0 6px 16px -8px rgb(0 0 0 / 0.35); }
+.nav-pill.to-right, .nav-pill.to-left { transition-duration: 0.25s; }
+html.lg .nav-pill { -webkit-backdrop-filter: url(#lg-lens) saturate(1.7) brightness(1.06); backdrop-filter: url(#lg-lens) saturate(1.7) brightness(1.06); }
+html.lg .nav-inner { -webkit-backdrop-filter: url(#lg-bar) blur(14px) saturate(1.8); backdrop-filter: url(#lg-bar) blur(14px) saturate(1.8); }
+html[data-theme='dark'] .nav-pill { background: rgb(255 255 255 / 0.07); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 6px 16px -8px rgb(0 0 0 / 0.6); }
+.lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---------- Theme switch: morphing sun / moon ---------- */
+.tt { width: 1.25rem; height: 1.25rem; overflow: visible; }
+.tt-core { transform-origin: 12px 12px; transform: scale(1.55); transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.tt-cut { transform: translate(0, 0); transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.5, 1); }
+.tt-rays { transform-origin: 12px 12px; transform: rotate(-60deg) scale(0.4); opacity: 0; transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1), opacity 0.3s; }
+html[data-theme='dark'] .tt-core { transform: scale(1); }
+html[data-theme='dark'] .tt-cut { transform: translate(9px, -9px); }
+html[data-theme='dark'] .tt-rays { transform: none; opacity: 1; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+/* ---------- Focus moment: one sentence that fills in as you scroll ---------- */
+.focus { position: relative; height: 230vh; }
+.focus-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-content: center; width: min(100% - 2 * var(--gutter), 68rem); margin: 0 auto; }
+.focus-kicker { font: italic 400 1.35rem/1.2 var(--font-serif); color: var(--muted); }
+.focus-text { margin-top: 1.25rem; font-weight: 500; font-size: clamp(1.75rem, 4.4vw, 3.7rem); line-height: 1.12; letter-spacing: -0.035em; text-wrap: pretty; }
+.fw { opacity: var(--o, 0.14); filter: blur(calc((1 - var(--o, 0.14)) * 2.5px)); }
+.focus-text em, .focus-text .fw-hl { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+@media (max-width: 720px) { .focus { height: 190vh; } }
+html:not(.js) .focus, .focus.is-still { height: auto; }
+html:not(.js) .focus-sticky, .focus.is-still .focus-sticky { position: static; height: auto; padding: clamp(4rem, 10vw, 8rem) 0; }
+.focus.is-still .fw { opacity: 1; filter: none; }
+
+/* ---------- Hero leaves as you scroll; cards rise in ---------- */
+.hero-copy { will-change: opacity, transform; }
+.js .rise { opacity: 0; translate: 0 28px; filter: blur(6px); transition: opacity 0.9s var(--ease) calc(var(--d, 0) * 80ms), translate 1s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0) * 80ms), filter 0.9s var(--ease) calc(var(--d, 0) * 80ms), transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+.js .rise.is-in { opacity: 1; translate: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-core, .tt-cut, .tt-rays { transition: none; }
+  .js .rise { opacity: 1; translate: none; filter: none; transition: none; }
+}
+
+.statement-grid { grid-template-columns: 1fr; }
+.statement .display { max-width: 18ch; }
+
+.chat-photo { height: auto; align-self: flex-start; }

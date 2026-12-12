@@ -1,10 +1,14 @@
 // Silk interactions. Everything degrades: no JS = a static, readable page.
 import { mountSilk } from './silk.js';
+import Lenis from 'lenis';
 
 const root = document.documentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const saveData = !!navigator.connection?.saveData;
+
+/* Smooth, weighted scrolling (wheel and trackpad; touch keeps the phone's own) */
+const lenis = reduceMotion ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -90 }, autoRaf: true });
 
 /* Silk ribbons (the page's one effect) */
 const still = reduceMotion || root.dataset.silk === 'off';
@@ -98,23 +102,63 @@ document.querySelectorAll('[data-photo]').forEach((btn) =>
   }),
 );
 
-/* Light / dark switch (light by default, remembered) */
+/* Light / dark switch: the new theme is painted over the page in a soft, organic blob */
 const toggle = document.querySelector('[data-theme-toggle]');
 const syncToggle = () => {
   const dark = root.dataset.theme === 'dark';
   toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
 };
-toggle?.addEventListener('click', () => {
-  root.classList.add('theme-anim');
+const flipTheme = () => {
   if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
   try { localStorage.setItem('theme', root.dataset.theme || 'light'); } catch {}
   syncToggle();
   dispatchEvent(new Event('resize')); // a still (reduced-motion) silk redraws for the new theme
-  setTimeout(() => root.classList.remove('theme-anim'), 450);
+};
+const blobMask = () => {
+  // A wobbly round shape with a feathered edge, new every time, so no two reveals look alike
+  const n = 9, pts = [], seed = Math.random() * 10;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, r = 31 + Math.sin(a * 3 + seed) * 4 + Math.cos(a * 2 - seed * 1.7) * 3.5;
+    pts.push([50 + Math.cos(a) * r, 50 + Math.sin(a) * r]);
+  }
+  let d = '';
+  pts.forEach((p, i) => {
+    const p0 = pts[(i - 1 + n) % n], p1 = p, p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    if (!i) d += `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  });
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><filter id='f' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='2.2'/></filter><path d='${d}Z' fill='#000' filter='url(#f)'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+let maskStyle;
+toggle?.addEventListener('click', () => {
+  if (!document.startViewTransition || reduceMotion) {
+    root.classList.add('theme-anim');
+    flipTheme();
+    setTimeout(() => root.classList.remove('theme-anim'), 450);
+    return;
+  }
+  // The reveal grows from the switch, or from a different corner of the screen each time
+  const b = toggle.getBoundingClientRect();
+  const spots = [[b.left + b.width / 2, b.top + b.height / 2], [innerWidth * 0.12, innerHeight * 0.9], [innerWidth * 0.88, innerHeight * 0.85], [innerWidth * 0.5, innerHeight * 0.05]];
+  const [x, y] = spots[Math.floor(Math.random() * spots.length)];
+  maskStyle ??= document.head.appendChild(document.createElement('style'));
+  maskStyle.textContent = `::view-transition-new(root){-webkit-mask-image:${blobMask()};mask-image:${blobMask()}}`;
+  const vt = document.startViewTransition(flipTheme);
+  vt.ready.then(() => {
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 2 / 0.62 + 40;
+    const frames = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // ease in-out, painted feel
+      const s = Math.max(1, R * e);
+      frames.push({ maskSize: `${s}px ${s}px`, maskPosition: `${x - s / 2}px ${y - s / 2}px`, webkitMaskSize: `${s}px ${s}px`, webkitMaskPosition: `${x - s / 2}px ${y - s / 2}px` });
+    }
+    root.animate(frames, { duration: 1050, easing: 'linear', fill: 'both', pseudoElement: '::view-transition-new(root)' });
+  }).catch(() => {});
 });
 syncToggle();
-
 /* Let's chat: the message is emailed to Gabriel through FormSubmit */
 const chat = document.querySelector('.chat');
 const chatForm = chat?.querySelector('form');
@@ -132,12 +176,13 @@ document.querySelectorAll('[data-chat]').forEach((el) =>
     chatStatus.className = 'chat-status';
     chat.showModal();
     root.classList.add('no-scroll');
+    lenis?.stop();
     setTimeout(() => chat.querySelector('input[name="name"]')?.focus(), 60);
   }),
 );
 chat?.querySelector('[data-chat-close]').addEventListener('click', () => chat.close());
 chat?.addEventListener('click', (e) => { if (e.target === chat) chat.close(); });
-chat?.addEventListener('close', () => root.classList.remove('no-scroll'));
+chat?.addEventListener('close', () => { root.classList.remove('no-scroll'); lenis?.start(); });
 /* Toast */
 const toastEl = document.querySelector('.toast');
 let toastTimer;
@@ -265,23 +310,31 @@ document.querySelectorAll('[data-copy]').forEach((btn) =>
   }),
 );
 
-/* Nav: highlight that stretches to the next link, then snaps (follows the section on screen) */
+/* Nav: a liquid-glass lens that springs to the section on screen, stretching while it travels */
 const navLinks = [...document.querySelectorAll('.nav-links a')];
 const pill = document.querySelector('.nav-pill');
-let pillLeft = null;
+const lens = { x: 0, v: 0, target: 0, w: 0, raf: 0, placed: false };
+const stepLens = () => {
+  const k = 380, c = 28, dt = 1 / 60;
+  const a = -k * (lens.x - lens.target) - c * lens.v;
+  lens.v += a * dt; lens.x += lens.v * dt;
+  const done = Math.abs(lens.x - lens.target) < 0.3 && Math.abs(lens.v) < 4;
+  if (done) { lens.x = lens.target; lens.v = 0; }
+  pill.style.setProperty('--x', `${lens.x.toFixed(2)}px`);
+  pill.style.setProperty('--sx', (1 + Math.min(Math.abs(lens.v) / 2600, 0.14)).toFixed(3));
+  lens.raf = done ? 0 : requestAnimationFrame(stepLens);
+};
 const movePill = (link) => {
   if (!pill) return;
-  if (!link) { pill.classList.remove('is-on'); navLinks.forEach((a) => a.classList.remove('is-active')); return; }
-  const box = link.parentElement.getBoundingClientRect(), r = link.getBoundingClientRect();
-  const l = r.left - box.left, rr = box.right - r.right;
-  pill.classList.toggle('to-right', pillLeft !== null && l > pillLeft);
-  pill.classList.toggle('to-left', pillLeft !== null && l < pillLeft);
-  if (pillLeft === null) { pill.style.transition = 'none'; requestAnimationFrame(() => (pill.style.transition = '')); }
-  pill.style.setProperty('--l', `${l}px`);
-  pill.style.setProperty('--r', `${rr}px`);
-  pill.classList.add('is-on');
-  pillLeft = l;
   navLinks.forEach((a) => a.classList.toggle('is-active', a === link));
+  if (!link) { pill.classList.remove('is-on'); return; }
+  const box = link.parentElement.getBoundingClientRect();
+  if (!lens.w) { lens.w = Math.max(...navLinks.map((a) => a.getBoundingClientRect().width)) + 6; pill.style.setProperty('--w', `${lens.w}px`); glassMaps(); }
+  const r = link.getBoundingClientRect();
+  lens.target = r.left - box.left + r.width / 2 - lens.w / 2;
+  if (!lens.placed || reduceMotion) { lens.x = lens.target; lens.v = 0; lens.placed = true; pill.style.setProperty('--x', `${lens.x}px`); }
+  else if (!lens.raf) lens.raf = requestAnimationFrame(stepLens);
+  pill.classList.add('is-on');
 };
 const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 const spy = () => {
@@ -291,9 +344,51 @@ const spy = () => {
   movePill(current ? navLinks.find((a) => a.getAttribute('href') === `#${current.id}`) : null);
 };
 addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
-addEventListener('resize', spy);
-spy();
+addEventListener('resize', () => { lens.w = 0; lens.placed = false; spy(); glassMaps(); });
 
+/* Liquid glass: displacement maps that bend whatever is behind the lens and the nav bar at their edges.
+   Chromium renders SVG filters in backdrop-filter; other browsers keep the frosted fallback. */
+function glassMap(w, h, band) {
+  const c = document.createElement('canvas');
+  const W = Math.max(8, Math.round(w)), H = Math.max(8, Math.round(h));
+  c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const r = H / 2, hx = W / 2 - r, hy = H / 2 - r;
+  const sdf = (x, y) => { const qx = Math.abs(x - W / 2) - hx, qy = Math.abs(y - H / 2) - hy; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, dist = -sdf(x + 0.5, y + 0.5);
+    let dx = 0, dy = 0;
+    if (dist > 0 && dist < band) {
+      const nx = sdf(x + 1.5, y + 0.5) - sdf(x - 0.5, y + 0.5), ny = sdf(x + 0.5, y + 1.5) - sdf(x + 0.5, y - 0.5), l = Math.hypot(nx, ny) || 1;
+      const s = Math.pow(1 - dist / band, 2);
+      dx = (-nx / l) * s; dy = (-ny / l) * s;
+    }
+    d[i] = 128 + dx * 127; d[i + 1] = 128 + dy * 127; d[i + 2] = 128; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+const glassOK = !!window.chrome && !/iP(hone|ad|od)/.test(navigator.userAgent);
+let glassTimer;
+function glassMaps() {
+  if (!glassOK) return;
+  clearTimeout(glassTimer);
+  glassTimer = setTimeout(() => {
+    const set = (id, el, band) => {
+      if (!el) return;
+      const b = el.getBoundingClientRect();
+      if (!b.width) return;
+      const fe = document.querySelector(`#${id} feImage`);
+      fe.setAttribute('href', glassMap(b.width, b.height, band));
+      fe.setAttribute('width', b.width); fe.setAttribute('height', b.height);
+    };
+    set('lg-lens', pill, 11);
+    set('lg-bar', document.querySelector('.nav-inner'), 16);
+    root.classList.add('lg');
+  }, 60);
+}
+spy();
+glassMaps();
 /* Mobile menu */
 const menuBtn = document.querySelector('[data-menu-btn]');
 const menu = document.getElementById('menu');
@@ -405,3 +500,70 @@ if (stage && phones && canHover && !reduceMotion) {
   });
   stage.addEventListener('pointerleave', () => { phones.style.setProperty('--ry', '0deg'); phones.style.setProperty('--rx', '0deg'); });
 }
+/* Scroll-linked moments, all from one eased number per element so they glide instead of stepping:
+   the hero copy lifts and softens away, the phones come a little closer, and the About sentence
+   fills in word by word while it holds the screen. */
+const heroCopy = document.querySelector('.hero-copy');
+const heroStage = document.querySelector('.hero-stage');
+const focus = document.querySelector('.focus');
+const focusText = document.querySelector('[data-focus]');
+let words = [];
+if (focus && focusText) {
+  if (reduceMotion) focus.classList.add('is-still');
+  else {
+    const parts = focusText.textContent.trim().split(/\s+/);
+    focusText.textContent = '';
+    words = parts.map((w, i) => {
+      const s = document.createElement('span');
+      s.className = 'fw' + (/^(UGC|Fashion,|Lifestyle|Tech\.|brands)/.test(w) ? ' fw-hl' : '');
+      s.textContent = w;
+      focusText.append(s, i < parts.length - 1 ? ' ' : '');
+      return s;
+    });
+    focusText.setAttribute('aria-label', parts.join(' '));
+  }
+}
+if (!reduceMotion) {
+  const eased = { hero: 0, focus: 0 };
+  let last = 0;
+  const loop = (now) => {
+    const dt = last ? Math.min(64, now - last) : 16.7; last = now;
+    const follow = 1 - Math.pow(1 - 0.14, dt / 16.7);
+    const heroGoal = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.85)));
+    eased.hero += (heroGoal - eased.hero) * follow;
+    if (heroCopy && eased.hero < 1.02) {
+      const p = eased.hero;
+      heroCopy.style.opacity = (1 - p * 1.15).toFixed(3);
+      heroCopy.style.transform = `translate3d(0, ${(-p * 70).toFixed(1)}px, 0)`;
+      heroCopy.style.filter = p > 0.01 ? `blur(${(p * 8).toFixed(2)}px)` : 'none';
+      if (heroStage) heroStage.style.transform = `translate3d(0, ${(-p * 40).toFixed(1)}px, 0) scale(${(1 + p * 0.07).toFixed(4)})`;
+    }
+    if (focus && words.length) {
+      const r = focus.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) {
+        const goal = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+        eased.focus += (goal - eased.focus) * follow;
+        const n = words.length, head = eased.focus * (n + 6) * 1.08 - 3;
+        words.forEach((w, i) => {
+          const o = 0.14 + 0.86 * Math.min(1, Math.max(0, (head - i) / 4));
+          const v = o.toFixed(2);
+          if (w._o !== v) { w._o = v; w.style.setProperty('--o', v); }
+        });
+      }
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+/* Cards and blocks rise out of a soft blur when they reach the screen, a beat apart */
+const risers = document.querySelectorAll('.sec-head, .reel, .photo, .offer, .review, .pillars li, .stats > div, .chips, .deal');
+const rio = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); }
+}), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+risers.forEach((el) => {
+  const sibs = [...el.parentElement.children].filter((c) => c.tagName === el.tagName);
+  el.style.setProperty('--d', Math.min(sibs.indexOf(el), 6));
+  el.classList.add('rise');
+  rio.observe(el);
+});
