@@ -615,3 +615,27 @@ html[data-theme='dark'] .sheet-edge { filter: drop-shadow(0 -16px 28px rgb(0 0 0
 .finale .contact::after { content: ''; position: absolute; inset: 0 0 auto; height: 26rem; z-index: 0; pointer-events: none; background: #0b0b0c; opacity: var(--cover, 0); }
 .footer .footer-mail { font-size: clamp(1.2rem, 2.2vw, 2rem); word-break: normal; overflow-wrap: anywhere; }
 .footer-word { justify-content: center; font-size: clamp(4.5rem, 20vw, 18rem); letter-spacing: -0.055em; }
+
+/* ===== Round 8 ===== */
+/* Wave sheet removed: the hero and the page below sit as normal sections again */
+.sheet { background: none; }
+.hero { will-change: auto; }
+/* The darkening behind the rising footer fades out on an eased curve, so there is no hard line on the colours */
+.finale .contact::after { height: 38rem; background: linear-gradient(to bottom, #0b0b0c 0%, #0b0b0c 40%, rgb(11 11 12 / 0.96) 46%, rgb(11 11 12 / 0.88) 52%, rgb(11 11 12 / 0.75) 58%, rgb(11 11 12 / 0.58) 64%, rgb(11 11 12 / 0.4) 71%, rgb(11 11 12 / 0.24) 78%, rgb(11 11 12 / 0.11) 86%, rgb(11 11 12 / 0.03) 93%, rgb(11 11 12 / 0) 100%); }
+/* Glass footer: clearer pane, light rim on the top edge, and in Chromium the colours bend at its edge */
+.footer { background: linear-gradient(to bottom, rgb(18 18 20 / 0.22), rgb(14 14 16 / 0.5) 22rem, rgb(12 12 13 / 0.72)); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.32), inset 1.5px 0 0 rgb(255 255 255 / 0.1), inset -1.5px 0 0 rgb(255 255 255 / 0.1), inset 0 18px 30px -24px rgb(255 255 255 / 0.25), 0 -40px 90px -50px rgb(0 0 0 / 0.7); }
+.footer::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7) 30%, rgb(255 255 255 / 0.9) 50%, rgb(255 255 255 / 0.7) 70%, transparent); opacity: 0.6; pointer-events: none; }
+html.lg-foot .footer { -webkit-backdrop-filter: url(#lg-foot) blur(10px) saturate(1.9) brightness(1.05); backdrop-filter: url(#lg-foot) blur(10px) saturate(1.9) brightness(1.05); }
+/* A name with character: Bricolage Grotesque, condensed and heavy at display size */
+.footer-word, .logo-word, .footer-logo span { font-family: 'Bricolage Grotesque', var(--font-sans); font-optical-sizing: auto; }
+.footer-word { font-weight: 700; font-variation-settings: 'wdth' 75; font-size: clamp(5.5rem, 27vw, 25rem); letter-spacing: -0.035em; line-height: 0.8; }
+.logo-word, .footer-logo span { font-weight: 700; font-variation-settings: 'wdth' 82; letter-spacing: -0.02em; }
+/* Craft details */
+body { min-height: 100svh; }
+.price, .footer-copy, .contact-email, .footer-mail, .stats { font-variant-numeric: slashed-zero; }
+.review blockquote { text-indent: -0.42em; hanging-punctuation: first; }
+.includes { border-top: 0; padding-top: 0.5rem; }
+.footer-base { border-top: 0; padding-top: 0.5rem; }
+
+.finale { background: linear-gradient(to bottom, transparent 0, transparent 30rem, #0b0b0c 30rem); }
+.footer-word { font-weight: 620; font-variation-settings: 'wdth' 78; }
