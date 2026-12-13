@@ -235,7 +235,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {site.about && (
         <section class="section statement" aria-labelledby="about-title">
           <div class="statement-grid">
-            <h2 id="about-title" class="display">Content that feels like a friend's <em>recommendation</em></h2>
+            <h2 id="about-title" class="display">Content that feels like a friend's recommendation</h2>
           </div>
           <ul class="pillars">
             <li><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
@@ -254,7 +254,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {videos.length > 0 && (
         <section class="section" id="work" aria-labelledby="work-title">
           <header class="sec-head">
-            <h2 id="work-title" class="display">Selected <em>work</em></h2>
+            <h2 id="work-title" class="display">Selected work</h2>
             {usedCategories.length > 1 && (
               <div class="chips" role="group" aria-label="Filter videos by category">
                 <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
@@ -286,7 +286,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {photos.length > 0 && (
         <section class="section" id="photos" aria-labelledby="photos-title">
           <header class="sec-head">
-            <h2 id="photos-title" class="display">Product &amp; lifestyle <em>photos</em></h2>
+            <h2 id="photos-title" class="display">Product &amp; lifestyle photos</h2>
           </header>
           <ul class="photos" data-more-list>
             {photos.map((p, i) => (
@@ -341,7 +341,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {testimonials.length > 0 && (
         <section class="section" id="reviews" aria-labelledby="reviews-title">
           <header class="sec-head">
-            <h2 id="reviews-title" class="display">What brands <em>say</em></h2>
+            <h2 id="reviews-title" class="display">What brands say</h2>
           </header>
           <ul class="reviews">
             {testimonials.map((t) => (
@@ -403,7 +403,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
     <dialog class="chat" aria-labelledby="chat-title" data-lenis-prevent>
       <button class="chat-close" type="button" aria-label="Close" data-chat-close>×</button>
       <div class="chat-side">
-        <h2 id="chat-title" class="chat-title">Let's <em>chat!</em></h2>
+        <h2 id="chat-title" class="chat-title">Let's talk</h2>
         <p class="chat-lead">Tell me about your product and what you have in mind. Your message goes straight to my inbox, and I usually reply within a day.</p>
         {site.photo && <img class="chat-photo" src={site.photo} alt={`${site.name}`} width="320" height="400" loading="lazy" />}
       </div>
@@ -415,7 +415,7 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" required placeholder="Alex Morgan…" /></label>
         <label class="field"><span>Your work email</span><input name="email" type="email" autocomplete="email" spellcheck="false" required placeholder="alex@brand.com…" /></label>
-        <label class="field"><span>Message</span><textarea name="message" rows="5" required placeholder="Hi Gabriel! We'd love a video for…"></textarea></label>
+        <label class="field"><span>Message</span><textarea name="message" rows="5" required placeholder="Hi Gabriel, we'd love a video for…"></textarea></label>
         <div class="chat-actions">
           <p class="chat-status" role="status" aria-live="polite"></p>
           <button class="btn btn-dark" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send message</button>

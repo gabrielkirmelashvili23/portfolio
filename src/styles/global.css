@@ -657,3 +657,11 @@ body { min-height: 100svh; }
 
 /* The held contact block always fills the screen, so on tall windows nothing pale shows beneath the glass */
 .finale .contact { min-height: 100vh; min-height: 100lvh; }
+
+/* ===== Unslop pass ===== */
+/* Labels in sentence case, not uppercase tracked */
+.footer-h { text-transform: none; letter-spacing: 0; font-size: 0.85rem; color: rgb(255 255 255 / 0.5); }
+/* The offer dot is not live, so it does not pulse */
+.deal-dot { animation: none; box-shadow: none; }
+/* Section headings: one voice, no italic accent word (the hero keeps its one) */
+.section .display em { font: inherit; letter-spacing: inherit; }

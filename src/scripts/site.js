@@ -171,7 +171,7 @@ document.querySelectorAll('[data-chat]').forEach((el) =>
     e.preventDefault();
     const topic = el.dataset.chat || '';
     topicField.value = topic;
-    if (topic && !messageField.value) messageField.value = `Hi Gabriel! I'm interested in the ${topic}. `;
+    if (topic && !messageField.value) messageField.value = `Hi Gabriel, I'm interested in the ${topic}. `;
     chatStatus.textContent = '';
     chatStatus.className = 'chat-status';
     chat.showModal();
@@ -275,7 +275,7 @@ chatForm?.addEventListener('submit', async (e) => {
     const done = document.createElement('div');
     done.className = 'chat-done';
     done.innerHTML = '<svg class="check-circle" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><h3></h3><p>Your message is in my inbox. I usually reply within a day.</p><button type="button" class="btn btn-outline btn-sm">Close</button>';
-    done.querySelector('h3').textContent = name ? `Thanks, ${name}!` : 'Message sent!';
+    done.querySelector('h3').textContent = name ? `Thanks, ${name}` : 'Message sent';
     done.querySelector('button').addEventListener('click', () => chat.close());
     chatForm.append(done);
     chat.addEventListener('close', () => done.remove(), { once: true });
