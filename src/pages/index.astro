@@ -225,7 +225,7 @@ const idx = () => String(++n).padStart(2, '0');
             <ul class="marquee-track">
               {[...brands, ...brands].map((b, i) => (
                 <li class="brand" aria-hidden={i >= brands.length ? 'true' : undefined}>
-                  {b.logo ? <img src={b.logo} alt={b.name} width="120" height="64" loading="lazy" /> : <span>{b.name}</span>}
+                  {b.logo ? <img src={`/media/brands/mono/${b.logo.split('/').pop().replace(/\.[^.]+$/, '')}.png`} alt={b.name} width="120" height="64" loading="lazy" /> : <span>{b.name}</span>}
                 </li>
               ))}
             </ul>
