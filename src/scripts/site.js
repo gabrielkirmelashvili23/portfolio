@@ -28,25 +28,57 @@ const onScroll = () => {
   const compact = y > heroEnd;
   if (compact !== nav.classList.contains('is-compact')) {
     nav.classList.toggle('is-compact', compact);
-    setTimeout(() => { lens.w = 0; lens.placed = false; spy(); glassMaps(); }, 580); // the bar has finished resizing
+    pill?.classList.add('is-moving'); // the lens waits while the bar narrows, then reappears in place
+    clearTimeout(nav._t);
+    nav._t = setTimeout(() => { lens.w = 0; lens.placed = false; spy(); glassMaps(); pill?.classList.remove('is-moving'); }, 720);
   }
-  const menuOpen = document.getElementById('menu')?.hidden === false;
-  if (dy > 0 && y > innerHeight * 0.6 && !menuOpen && !nav.contains(document.activeElement)) { nav.classList.add('is-hidden'); upTravel = 0; }
+  if (dy > 0 && y > innerHeight * 0.6 && canHide()) { nav.classList.add('is-hidden'); upTravel = 0; }
   else if (dy < 0) { upTravel -= dy; if (upTravel > 6 || y < innerHeight * 0.6) nav.classList.remove('is-hidden'); }
+  armIdle();
+};
+/* Reading still: after a few seconds without scrolling the bar slides away too.
+   It stays while the pointer is on it, the menu is open, or a link in it has keyboard focus. */
+const canHide = () => document.getElementById('menu')?.hidden !== false && !nav.contains(document.activeElement) && !nav.matches(':hover');
+let idleTimer;
+const armIdle = () => {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (scrollY > innerHeight * 0.6 && canHide()) nav.classList.add('is-hidden'); }, 2600);
 };
 addEventListener('scroll', onScroll, { passive: true });
 nav?.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
+nav?.addEventListener('pointerleave', armIdle);
+/* The pointer at the top edge of the screen brings it back as well */
+if (canHover) addEventListener('pointermove', (e) => { if (e.clientY < 70 && nav?.classList.contains('is-hidden')) { nav.classList.remove('is-hidden'); armIdle(); } }, { passive: true });
 
-/* The big phone plays its clip silently while it's on screen */
-const phoneVideo = document.querySelector('.phone-video');
-if (phoneVideo && !reduceMotion && !saveData) {
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) {
-      if (!phoneVideo.src) { phoneVideo.src = phoneVideo.dataset.src; phoneVideo.preload = 'auto'; }
-      phoneVideo.play().catch(() => {});
-    } else phoneVideo.pause();
-  }, { threshold: 0.25 }).observe(phoneVideo);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) phoneVideo.pause(); });
+/* Hero phones: only the front phone plays (silently, while on screen). A side phone clicked slides
+   to the front and starts; the front phone opens full screen, growing out of its own screen. */
+const phonesEl = document.querySelector('[data-phones]');
+const devices = [...document.querySelectorAll('.device')];
+let phonesSeen = false;
+const frontPhone = () => devices.find((d) => d.dataset.slot === 'center');
+const playFront = () => {
+  devices.forEach((d) => {
+    const v = d.querySelector('video');
+    if (d.dataset.slot === 'center' && phonesSeen && !reduceMotion && !saveData && !document.hidden) {
+      if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; }
+      v.play().catch(() => {});
+    } else v.pause();
+  });
+};
+if (phonesEl) {
+  new IntersectionObserver(([e]) => { phonesSeen = e.isIntersecting; playFront(); }, { threshold: 0.25 }).observe(phonesEl);
+  document.addEventListener('visibilitychange', playFront);
+  devices.forEach((d) => d.addEventListener('click', () => {
+    const front = frontPhone();
+    if (d === front) return openVideo(d.dataset.full, d.dataset.title, d.querySelector('.device-screen'));
+    const from = d.dataset.slot;
+    d.classList.add('is-rising');                 // stays above the others while it travels
+    front.dataset.slot = from; d.dataset.slot = 'center';
+    front.setAttribute('aria-label', `Show ${front.dataset.title}`);
+    d.setAttribute('aria-label', `Play ${d.dataset.title} full screen`);
+    setTimeout(() => d.classList.remove('is-rising'), 800);
+    playFront();
+  }));
 }
 
 /* Video cards load their first frame only near the screen */
@@ -98,16 +130,37 @@ const open = (node) => { body.replaceChildren(node); box.showModal(); root.class
 box.addEventListener('close', () => { body.replaceChildren(); root.classList.remove('no-scroll'); });
 box.querySelector('.lightbox-close').addEventListener('click', () => box.close());
 box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+/* Opens a video with sound; when it comes from a frame on the page it grows out of that frame */
+function openVideo(src, title, fromEl) {
+  devices.forEach((d) => d.querySelector('video')?.pause());
+  const v = document.createElement('video');
+  v.src = src;
+  v.controls = true;
+  v.autoplay = true;
+  v.playsInline = true;
+  v.setAttribute('aria-label', title || 'Video');
+  open(v);
+  if (!fromEl || reduceMotion) return;
+  const a = fromEl.getBoundingClientRect();
+  const place = () => {
+    const b = v.getBoundingClientRect();
+    if (!b.width) return;
+    const s = a.width / b.width;
+    v.animate([
+      { transform: `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${s})`, borderRadius: `${2.2 / s}rem` },
+      { transform: 'none', borderRadius: '1.25rem' },
+    ], { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  };
+  // A known size at once (the clips are 9:16), so the zoom starts from the first frame
+  v.style.aspectRatio = '9 / 16';
+  v.style.width = `${Math.min(innerWidth * 0.94, innerHeight * 0.88 * 9 / 16)}px`;
+  requestAnimationFrame(place);
+}
+box.addEventListener('close', playFront);
 document.querySelectorAll('[data-video]').forEach((btn) =>
   btn.addEventListener('click', () => {
     btn.querySelector('video')?.pause();
-    const v = document.createElement('video');
-    v.src = btn.dataset.video;
-    v.controls = true;
-    v.autoplay = true;
-    v.playsInline = true;
-    v.setAttribute('aria-label', btn.dataset.title || 'Video');
-    open(v);
+    openVideo(btn.dataset.video, btn.dataset.title, btn);
   }),
 );
 document.querySelectorAll('[data-photo]').forEach((btn) =>
@@ -576,14 +629,15 @@ if (!reduceMotion) {
   const loop = (now) => {
     const dt = last ? Math.min(64, now - last) : 16.7; last = now;
     const follow = 1 - Math.pow(1 - 0.14, dt / 16.7);
-    const heroGoal = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.85)));
+    const heroGoal = Math.min(1, Math.max(0, scrollY / (innerHeight * 1.1)));
     eased.hero += (heroGoal - eased.hero) * follow;
     if (heroCopy && eased.hero < 1.02) {
-      const p = eased.hero;
-      heroCopy.style.opacity = (1 - p * 1.15).toFixed(3);
-      heroCopy.style.transform = `translate3d(0, ${(-p * 70).toFixed(1)}px, 0)`;
-      heroCopy.style.filter = p > 0.01 ? `blur(${(p * 8).toFixed(2)}px)` : 'none';
-      if (heroStage) heroStage.style.transform = `translate3d(0, ${(-p * 40).toFixed(1)}px, 0) scale(${(1 + p * 0.07).toFixed(4)})`;
+      // the hero eases away slowly, so the brands row arrives without a jump
+      const p = eased.hero, s = p * p * (3 - 2 * p);
+      heroCopy.style.opacity = (1 - s * 0.85).toFixed(3);
+      heroCopy.style.transform = `translate3d(0, ${(-s * 48).toFixed(1)}px, 0)`;
+      heroCopy.style.filter = s > 0.02 ? `blur(${(s * 3).toFixed(2)}px)` : 'none';
+      if (heroStage) heroStage.style.transform = `translate3d(0, ${(-s * 30).toFixed(1)}px, 0)`;
     }
     if (focus && words.length) {
       const r = focus.getBoundingClientRect();

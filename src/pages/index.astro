@@ -1,6 +1,10 @@
 ---
 // Night reel: a dark, cinematic page where Gabriel's own videos are the light source.
 // Everything shown comes from the admin panel (src/content).
+// Fonts are served from this site (no third-party requests): one variable file each, latin italic only for the serif
+import '@fontsource-variable/geist/index.css';
+import '@fontsource-variable/bricolage-grotesque/index.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/global.css';
 import site from '../content/site.json';
 import design from '../content/design.json';
@@ -45,7 +49,8 @@ const fonts = {
   'DM Sans': 'DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600',
 };
 const bodyFont = fonts[design.headingFont] ? design.headingFont : 'Geist';
-const fontUrl = `https://fonts.googleapis.com/css2?family=${fonts[bodyFont]}&family=Instrument+Serif:ital@1&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&display=swap`;
+// Geist ships with the site; another body font picked in Admin → Design loads from Google Fonts
+const fontUrl = bodyFont === 'Geist' ? null : `https://fonts.googleapis.com/css2?family=${fonts[bodyFont]}&display=swap`;
 
 // Admin → Design colours: paper and ink style the light theme, accent and second colour the light in the silk.
 const themeVars = [
@@ -53,7 +58,7 @@ const themeVars = [
   `--light-ink:${design.inkColor}`,
   `--warm:${design.accentColor}`,
   `--cool:${design.secondColor ?? '#3557f6'}`,
-  `--font-sans:'${bodyFont}', system-ui, -apple-system, 'Segoe UI', sans-serif`,
+  `--font-sans:'${bodyFont === 'Geist' ? 'Geist Variable' : bodyFont}', system-ui, -apple-system, 'Segoe UI', sans-serif`,
 ].join(';');
 
 const [firstName] = site.name.split(' ');
@@ -81,7 +86,7 @@ const idx = () => String(++n).padStart(2, '0');
     <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}, ${site.role}: ${firstName}'s videos on a dark page lit by orange and blue silk`} />
+    <meta property="og:image:alt" content={`${site.name}, ${site.role}: three iPhones playing ${firstName}'s videos on a dark page lit by orange and blue silk`} />
     <meta property="og:url" content={Astro.site?.href} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -91,9 +96,8 @@ const idx = () => String(++n).padStart(2, '0');
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontUrl} />
+    {fontUrl && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {fontUrl && <link rel="stylesheet" href={fontUrl} />}
     {heroMain?.poster && <link rel="preload" as="image" href={heroMain.poster} fetchpriority="high" />}
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: site.role,
@@ -107,7 +111,8 @@ const idx = () => String(++n).padStart(2, '0');
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
-      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6.6v10.8a1 1 0 0 0 1.53.85l8.6-5.4a1 1 0 0 0 0-1.7l-8.6-5.4a1 1 0 0 0-1.53.85z" /></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" /><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
       <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" /></symbol>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></symbol>
@@ -173,7 +178,7 @@ const idx = () => String(++n).padStart(2, '0');
             <p class="hero-kicker enter" style="--i:0">
               <span class="live-dot" aria-hidden="true"></span>{site.role} for <span class="swap" data-words={JSON.stringify(swapWords)}><span class="swap-word">{swapWords[0]}</span></span> brands
             </p>
-            <h1 id="hero-title" class="hero-title enter" style="--i:1">Videos people <span class="nowrap"><em>stop scrolling</em> for.</span></h1>
+            <h1 id="hero-title" class="hero-title enter" style="--i:1">Videos people <em>stop scrolling</em> for.</h1>
             <p class="hero-sub enter" style="--i:2">
               Unboxings, reviews and product ads filmed by {site.name}.
               {brandList.length > 0 && <> Made for {brands.length} brands so far, including {brandList.slice(0, 2).join(' and ')}.</>}
@@ -190,26 +195,23 @@ const idx = () => String(++n).padStart(2, '0');
           </div>
 
           <div class="hero-stage enter" style="--i:3">
-            <div class="stack">
-              {heroSide[0] && (
-                <button class="card card-back card-left" data-video={heroSide[0].video} data-title={heroSide[0].title} aria-label={`Play ${heroSide[0].title}${heroSide[0].brand ? ' for ' + heroSide[0].brand : ''}`}>
-                  <img src={heroSide[0].poster} alt="" width="360" height="640" loading="lazy" />
-                </button>
-              )}
-              {heroSide[1] && (
-                <button class="card card-back card-right" data-video={heroSide[1].video} data-title={heroSide[1].title} aria-label={`Play ${heroSide[1].title}${heroSide[1].brand ? ' for ' + heroSide[1].brand : ''}`}>
-                  <img src={heroSide[1].poster} alt="" width="360" height="640" loading="lazy" />
-                </button>
-              )}
-              {heroMain && (
-                <button class="card card-front" data-video={heroMain.video} data-title={heroMain.title} aria-label={`Play ${heroMain.title}${heroMain.brand ? ' for ' + heroMain.brand : ''} with sound`}>
-                  <video class="phone-video" data-src={heroMain.video} poster={heroMain.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
-                  <span class="card-ui" aria-hidden="true">
-                    <span class="card-tag glass">{heroMain.brand || heroMain.title}</span>
-                    <span class="card-play glass"><svg><use href="#i-play" /></svg></span>
+            <!-- Three iPhones. A phone at the side slides to the front when clicked; the front one opens full screen. -->
+            <div class="phones" data-phones>
+              {[
+                { v: heroSide[0], slot: 'left', frame: 'burgundy' },
+                { v: heroMain, slot: 'center', frame: 'glacier' },
+                { v: heroSide[1], slot: 'right', frame: 'burgundy' },
+              ].filter((p) => p.v).map((p) => (
+                <button class={`device device-${p.frame}`} data-slot={p.slot} data-full={p.v.video} data-title={p.v.title}
+                  aria-label={p.slot === 'center' ? `Play ${p.v.title}${p.v.brand ? ' for ' + p.v.brand : ''} full screen` : `Show ${p.v.title}${p.v.brand ? ' for ' + p.v.brand : ''}`}>
+                  <span class="device-screen">
+                    <video class="phone-video" data-src={p.v.video} poster={p.v.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
                   </span>
+                  {p.frame === 'glacier'
+                    ? <img class="device-frame" src="/media/device/iphone-pro-max-glacier.png" alt="" width="735" height="1500" fetchpriority="high" />
+                    : <img class="device-frame" src="/media/device/iphone-pro-burgundy.png" alt="" width="600" height="1227" />}
                 </button>
-              )}
+              ))}
             </div>
           </div>
         </div>
@@ -251,9 +253,9 @@ const idx = () => String(++n).padStart(2, '0');
             </div>
           </header>
           <ul class="pillars">
-            <li><span class="pillar-n">A</span><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
-            <li><span class="pillar-n">B</span><h3>Talking-head reviews</h3><p>Natural, unscripted reviews that sound like a person, not an ad.</p></li>
-            <li><span class="pillar-n">C</span><h3>Product photos</h3><p>Editorial and lifestyle stills for your feed, site and ads.</p></li>
+            <li><svg class="ico pillar-ico" aria-hidden="true"><use href="#i-box" /></svg><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
+            <li><svg class="ico pillar-ico" aria-hidden="true"><use href="#i-user" /></svg><h3>Talking-head reviews</h3><p>Natural, unscripted reviews that sound like a person, not an ad.</p></li>
+            <li><svg class="ico pillar-ico" aria-hidden="true"><use href="#i-image" /></svg><h3>Product photos</h3><p>Editorial and lifestyle stills for your feed, site and ads.</p></li>
           </ul>
         </section>
       )}
