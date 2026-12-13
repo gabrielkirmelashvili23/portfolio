@@ -1,6 +1,6 @@
 ---
-// Silk: bright, calm, premium. One living thing: a silk ribbon behind the phone.
-// Design rules live in design-system/MASTER.md.
+// Night reel: a dark, cinematic page where Gabriel's own videos are the light source.
+// Everything shown comes from the admin panel (src/content).
 import '../styles/global.css';
 import site from '../content/site.json';
 import design from '../content/design.json';
@@ -19,7 +19,7 @@ const photos = Object.values(import.meta.glob('../content/photos/*.json', { eage
   .sort(byOrder);
 
 const playable = videos.filter((v) => v.video);
-const heroMain = playable[1] ?? playable[0];      // the clip on the big phone (a person on camera reads best)
+const heroMain = playable[1] ?? playable[0];      // the front card: a person on camera reads best
 const heroSide = playable.filter((v) => v !== heroMain).slice(0, 2);
 const usedCategories = categories.filter((c) => videos.some((v) => v.categories.includes(c.name)));
 const offers = offersData.offers ?? [];
@@ -36,7 +36,6 @@ const pageTitle = `${site.name} · ${site.role} for ${site.niches.slice(0, 2).jo
 const pageDescription = `${site.name} films UGC videos and product photos for ${site.niches.join(', ').toLowerCase()} brands: unboxings, talking-head reviews and ads. Made for ${brands.length} brands so far. ${site.tagline}`;
 const swapWords = [...new Set([...(site.heroWords ?? []), ...site.niches])].filter(Boolean);
 if (!swapWords.length) swapWords.push('product');
-const formAction =`https://formsubmit.co/${site.email}`;
 const PHOTOS_FIRST = 9;
 
 const fonts = {
@@ -45,31 +44,33 @@ const fonts = {
   Manrope: 'Manrope:wght@400;500;600;700',
   'DM Sans': 'DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600',
 };
-const headingFont = fonts[design.headingFont] ? design.headingFont : 'Geist';
-const fontUrl = `https://fonts.googleapis.com/css2?family=${fonts[headingFont]}&family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&display=swap`;
+const bodyFont = fonts[design.headingFont] ? design.headingFont : 'Geist';
+const fontUrl = `https://fonts.googleapis.com/css2?family=${fonts[bodyFont]}&family=Instrument+Serif:ital@1&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&display=swap`;
 
+// Admin → Design colours: paper and ink style the light theme, accent and second colour the light in the silk.
 const themeVars = [
-  `--bg:${design.paperColor}`,
-  `--ink:${design.inkColor}`,
+  `--light-bg:${design.paperColor}`,
+  `--light-ink:${design.inkColor}`,
   `--warm:${design.accentColor}`,
   `--cool:${design.secondColor ?? '#3557f6'}`,
-  `--card:${design.noteColor}`,
-  `--font-sans:'${headingFont}', system-ui, -apple-system, 'Segoe UI', sans-serif`,
+  `--font-sans:'${bodyFont}', system-ui, -apple-system, 'Segoe UI', sans-serif`,
 ].join(';');
 
 const [firstName] = site.name.split(' ');
 const mail = (subject) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
 const year = new Date().getFullYear();
 const nav = [
-  videos.length && { href: '#work', label: 'Work' },
-  photos.length && { href: '#photos', label: 'Photos' },
-  site.about && { href: '#about', label: 'About' },
-  offers.length && { href: '#rates', label: 'Rates' },
+  videos.length && { href: '#work', label: 'Work', icon: 'i-briefcase' },
+  photos.length && { href: '#photos', label: 'Photos', icon: 'i-image' },
+  site.about && { href: '#about', label: 'About', icon: 'i-user' },
+  offers.length && { href: '#rates', label: 'Rates', icon: 'i-tag' },
 ].filter(Boolean);
 const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
+let n = 0;
+const idx = () => String(++n).padStart(2, '0');
 ---
 <!doctype html>
-<html lang="en" style={themeVars} data-bg={design.background} data-silk={design.showDoodles ? 'on' : 'off'}>
+<html lang="en" style={themeVars} data-silk={design.showDoodles ? 'on' : 'off'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -80,12 +81,13 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
     <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}, ${site.role}: three iPhones playing ${firstName}'s videos over a silk gradient`} />
+    <meta property="og:image:alt" content={`${site.name}, ${site.role}: ${firstName}'s videos on a dark page lit by orange and blue silk`} />
     <meta property="og:url" content={Astro.site?.href} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={Astro.site?.href} />
-    <meta name="theme-color" content={design.paperColor} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta name="theme-color" content="#09090b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -93,9 +95,13 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontUrl} />
     {heroMain?.poster && <link rel="preload" as="image" href={heroMain.poster} fetchpriority="high" />}
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: site.role,
+      url: Astro.site?.href, sameAs: [site.instagram, site.tiktok].filter(Boolean),
+    }).replace(/</g, '\\u003c')} />
     <script is:inline>
       document.documentElement.classList.add('js');
-      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+      try { if (localStorage.getItem('mode') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
     </script>
   </head>
   <body>
@@ -104,29 +110,29 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
       <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" /></symbol>
-      <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.8 2.3 4.5 5 4.8" /></symbol>
-      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></symbol>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></symbol>
-      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5" /><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="8.5" cy="9.5" r="1.6" /><path d="M21 15.5l-5-5L5 20" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 20.5c1.2-3.8 4.3-5.5 8-5.5s6.8 1.7 8 5.5" /></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z" /><circle cx="7.5" cy="7.5" r="1.4" /></symbol>
       <symbol id="i-mark" viewBox="0 0 32 32">
         <rect width="32" height="32" rx="9" fill="currentColor" />
         <path d="M9 13.5v-3A1.5 1.5 0 0 1 10.5 9h3M18.5 9h3A1.5 1.5 0 0 1 23 10.5v3M23 18.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M13.5 23h-3A1.5 1.5 0 0 1 9 21.5v-3" fill="none" style="stroke: var(--bg)" stroke-width="2.2" stroke-linecap="round" />
         <circle cx="16" cy="16" r="3.1" fill="#ff3b30" />
       </symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
     </svg>
 
     <svg class="lg-defs" aria-hidden="true" focusable="false">
       <filter id="lg-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G" /></filter>
       <filter id="lg-btn" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" /></filter>
       <filter id="lg-foot" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="90" xChannelSelector="R" yChannelSelector="G" /></filter>
-      <filter id="lg-bar" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G" /></filter>
+      <filter id="lg-bar" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="map" preserveAspectRatio="none" /><feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G" /></filter>
     </svg>
 
     <a class="skip" href="#work">Skip to work</a>
 
-    <header class="nav">
+    <header class="nav" data-nav>
       <div class="nav-inner">
         <a href="#top" class="logo" aria-label={`${site.name}, back to top`}>
           <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg>
@@ -134,17 +140,17 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         </a>
         <nav class="nav-links" aria-label="Sections">
           <span class="nav-pill" aria-hidden="true"></span>
-          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+          {nav.map((l) => <a href={l.href} data-label={l.label}><svg class="ico nav-ico" aria-hidden="true"><use href={`#${l.icon}`} /></svg><span class="nav-txt">{l.label}</span></a>)}
         </nav>
         <div class="nav-end">
-          <button class="theme-toggle" type="button" aria-label="Switch to dark mode" data-theme-toggle>
+          <button class="theme-toggle" type="button" aria-label="Switch to light mode" data-theme-toggle>
             <svg class="tt" viewBox="0 0 24 24" aria-hidden="true">
               <mask id="tt-mask"><rect x="-6" y="-6" width="36" height="36" fill="#fff" /><circle class="tt-cut" cx="17" cy="7.5" r="5.2" fill="#000" /></mask>
               <circle class="tt-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tt-mask)" />
               <g class="tt-rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" /></g>
             </svg>
           </button>
-          <a href="#contact" class="btn btn-dark btn-sm nav-cta" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+          <a href="#contact" class="btn btn-primary btn-sm nav-cta" data-chat data-label={site.ctaText}><svg class="ico cta-ico" aria-hidden="true"><use href="#i-send" /></svg><span class="cta-txt">{site.ctaText}</span></a>
           <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-btn>
             <span></span><span></span>
           </button>
@@ -152,63 +158,67 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       </div>
       <div class="menu glass-panel" id="menu" hidden>
         <nav aria-label="Menu">
-          {nav.map((n, i) => <a href={n.href} style={`--i:${i}`}>{n.label}<svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>)}
+          {nav.map((l, i) => <a href={l.href} style={`--i:${i}`}><span><svg class="ico" aria-hidden="true"><use href={`#${l.icon}`} /></svg>{l.label}</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>)}
         </nav>
-        <a href="#contact" class="btn btn-dark menu-cta" data-chat>{site.ctaText} <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <a href="#contact" class="btn btn-primary menu-cta" data-chat><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>{site.ctaText}</a>
       </div>
     </header>
 
     <main id="top">
       <!-- ================= HERO ================= -->
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="hero-kicker enter" style="--i:0">
-            {site.role} for <span class="swap" data-words={JSON.stringify(swapWords)}><span class="swap-word">{swapWords[0]}</span></span> brands
-          </p>
-          <h1 id="hero-title" class="hero-title enter" style="--i:1">Videos people<br /><em>stop scrolling</em> for.</h1>
-          <p class="hero-sub enter" style="--i:2">
-            Unboxings, reviews and product ads filmed by {site.name}.
-            {brandList.length > 0 && <> Made for {brands.length} brands so far, including {brandList.slice(0, 2).join(' and ')}.</>}
-          </p>
-          <div class="hero-actions enter" style="--i:3">
-            <a href="#work" class="btn btn-dark">See my work <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
-            <a href="#rates" class="btn btn-outline">View rates</a>
+        <canvas class="silk" data-silk="auto" aria-hidden="true"></canvas>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker enter" style="--i:0">
+              <span class="live-dot" aria-hidden="true"></span>{site.role} for <span class="swap" data-words={JSON.stringify(swapWords)}><span class="swap-word">{swapWords[0]}</span></span> brands
+            </p>
+            <h1 id="hero-title" class="hero-title enter" style="--i:1">Videos people <span class="nowrap"><em>stop scrolling</em> for.</span></h1>
+            <p class="hero-sub enter" style="--i:2">
+              Unboxings, reviews and product ads filmed by {site.name}.
+              {brandList.length > 0 && <> Made for {brands.length} brands so far, including {brandList.slice(0, 2).join(' and ')}.</>}
+            </p>
+            <div class="hero-actions enter" style="--i:3">
+              <a href="#work" class="btn btn-primary">See my work <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+              <a href="#rates" class="btn btn-outline">View rates</a>
+            </div>
+            {site.stats?.length > 0 && (
+              <dl class="hero-facts enter" style="--i:4">
+                {site.stats.map((s) => <div><dt>{s.label}</dt><dd data-count={s.value}>{s.value}</dd></div>)}
+              </dl>
+            )}
           </div>
-        </div>
 
-        <div class="hero-stage enter" style="--i:4">
-          <canvas class="silk" data-silk="light" aria-hidden="true"></canvas>
-          <div class="phones">
-            {heroSide[0] && (
-              <button class="device device-pro device-left" data-video={heroSide[0].video} data-title={heroSide[0].title} aria-label={`Play ${heroSide[0].title}`}>
-                <span class="device-screen"><img src={heroSide[0].poster} alt="" width="360" height="640" loading="lazy" /></span>
-                <img class="device-frame" src="/media/device/iphone-pro-burgundy.png" alt="" width="600" height="1227" />
-              </button>
-            )}
-            {heroMain && (
-              <button class="device device-max" data-video={heroMain.video} data-title={heroMain.title} aria-label={`Play ${heroMain.title}${heroMain.brand ? ' for ' + heroMain.brand : ''}`}>
-                <span class="device-screen">
+          <div class="hero-stage enter" style="--i:3">
+            <div class="stack">
+              {heroSide[0] && (
+                <button class="card card-back card-left" data-video={heroSide[0].video} data-title={heroSide[0].title} aria-label={`Play ${heroSide[0].title}${heroSide[0].brand ? ' for ' + heroSide[0].brand : ''}`}>
+                  <img src={heroSide[0].poster} alt="" width="360" height="640" loading="lazy" />
+                </button>
+              )}
+              {heroSide[1] && (
+                <button class="card card-back card-right" data-video={heroSide[1].video} data-title={heroSide[1].title} aria-label={`Play ${heroSide[1].title}${heroSide[1].brand ? ' for ' + heroSide[1].brand : ''}`}>
+                  <img src={heroSide[1].poster} alt="" width="360" height="640" loading="lazy" />
+                </button>
+              )}
+              {heroMain && (
+                <button class="card card-front" data-video={heroMain.video} data-title={heroMain.title} aria-label={`Play ${heroMain.title}${heroMain.brand ? ' for ' + heroMain.brand : ''} with sound`}>
                   <video class="phone-video" data-src={heroMain.video} poster={heroMain.poster} muted loop playsinline preload="none" aria-hidden="true"></video>
-                  {heroMain.brand && <span class="device-tag glass">{heroMain.brand}</span>}
-                </span>
-                <img class="device-frame" src="/media/device/iphone-pro-max-glacier.png" alt="" width="735" height="1500" fetchpriority="high" />
-              </button>
-            )}
-            {heroSide[1] && (
-              <button class="device device-pro device-right" data-video={heroSide[1].video} data-title={heroSide[1].title} aria-label={`Play ${heroSide[1].title}`}>
-                <span class="device-screen"><img src={heroSide[1].poster} alt="" width="360" height="640" loading="lazy" /></span>
-                <img class="device-frame" src="/media/device/iphone-pro-burgundy.png" alt="" width="600" height="1227" />
-              </button>
-            )}
+                  <span class="card-ui" aria-hidden="true">
+                    <span class="card-tag glass">{heroMain.brand || heroMain.title}</span>
+                    <span class="card-play glass"><svg><use href="#i-play" /></svg></span>
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <div class="sheet">
       <!-- ================= BRANDS ================= -->
       {brands.length > 0 && (
         <section class="brands" aria-label="Brands I've made content for">
-          <p class="label">Made content for</p>
+          <p class="brands-label">Made content for</p>
           <div class="marquee" style={`--count:${brands.length}`}>
             <ul class="marquee-track">
               {[...brands, ...brands].map((b, i) => (
@@ -221,32 +231,30 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         </section>
       )}
 
-      <!-- ================= FOCUS: one sentence, filled in by the scroll ================= -->
+      <!-- ================= ABOUT: one sentence, filled in by the scroll ================= -->
       {site.about && (
         <section class="focus" id="about" aria-label="About me">
           <div class="focus-sticky">
-            <p class="focus-kicker">A little about me</p>
+            <p class="eyebrow"><span>{idx()}</span>About me</p>
             <p class="focus-text" data-focus>{site.about}</p>
           </div>
         </section>
       )}
 
-      <!-- ================= STATEMENT / ABOUT ================= -->
+      <!-- ================= WHAT I MAKE ================= -->
       {site.about && (
-        <section class="section statement" aria-labelledby="about-title">
-          <div class="statement-grid">
-            <h2 id="about-title" class="display">Content that feels like a friend's recommendation</h2>
-          </div>
+        <section class="section statement" aria-labelledby="make-title">
+          <header class="sec-head">
+            <div>
+              <p class="eyebrow"><span>{idx()}</span>What I make</p>
+              <h2 id="make-title" class="display">Content that feels like a friend's recommendation</h2>
+            </div>
+          </header>
           <ul class="pillars">
-            <li><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
-            <li><h3>Talking-head reviews</h3><p>Natural, unscripted reviews that sound like a person, not an ad.</p></li>
-            <li><h3>Product photos</h3><p>Editorial and lifestyle stills for your feed, site and ads.</p></li>
+            <li><span class="pillar-n">A</span><h3>Unboxings</h3><p>First-look videos that show the product in real hands, from box to first use.</p></li>
+            <li><span class="pillar-n">B</span><h3>Talking-head reviews</h3><p>Natural, unscripted reviews that sound like a person, not an ad.</p></li>
+            <li><span class="pillar-n">C</span><h3>Product photos</h3><p>Editorial and lifestyle stills for your feed, site and ads.</p></li>
           </ul>
-          {site.stats?.length > 0 && (
-            <dl class="stats">
-              {site.stats.map((s) => <div><dd data-count={s.value}>{s.value}</dd><dt>{s.label}</dt></div>)}
-            </dl>
-          )}
         </section>
       )}
 
@@ -254,7 +262,10 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {videos.length > 0 && (
         <section class="section" id="work" aria-labelledby="work-title">
           <header class="sec-head">
-            <h2 id="work-title" class="display">Selected work</h2>
+            <div>
+              <p class="eyebrow"><span>{idx()}</span>Videos</p>
+              <h2 id="work-title" class="display">Selected work</h2>
+            </div>
             {usedCategories.length > 1 && (
               <div class="chips" role="group" aria-label="Filter videos by category">
                 <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
@@ -286,7 +297,10 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {photos.length > 0 && (
         <section class="section" id="photos" aria-labelledby="photos-title">
           <header class="sec-head">
-            <h2 id="photos-title" class="display">Product &amp; lifestyle photos</h2>
+            <div>
+              <p class="eyebrow"><span>{idx()}</span>Photos</p>
+              <h2 id="photos-title" class="display">Product &amp; lifestyle photos</h2>
+            </div>
           </header>
           <ul class="photos" data-more-list>
             {photos.map((p, i) => (
@@ -308,9 +322,12 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {offers.length > 0 && (
         <section class="section" id="rates" aria-labelledby="rates-title">
           <header class="sec-head">
-            <h2 id="rates-title" class="display">{offersData.heading}</h2>
+            <div>
+              <p class="eyebrow"><span>{idx()}</span>Rates</p>
+              <h2 id="rates-title" class="display">{offersData.heading}</h2>
+            </div>
             {discount > 0 && (
-              <p class="deal glass"><span class="deal-dot" aria-hidden="true"></span>{offersData.discountLabel || 'Special offer'}: <strong class="shimmer">{discount}% off</strong> every package</p>
+              <p class="deal"><span class="deal-dot" aria-hidden="true"></span>{offersData.discountLabel || 'Special offer'}: <strong>{discount}% off</strong> every package</p>
             )}
           </header>
           <ul class="offers">
@@ -324,12 +341,11 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
                     <p class="price">
                       <span>{p.now}</span>
                       {p.was && <s><span class="sr-only">Normally </span>{p.was}</s>}
-                      {p.was && <span class="off">−{discount}%</span>}
                     </p>
                   )}
                   <p class="offer-desc">{o.description}</p>
                   {o.includes?.length > 0 && <ul class="includes">{o.includes.map((x) => <li><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg>{x}</li>)}</ul>}
-                  <a class={`btn ${o.highlight ? 'btn-light' : 'btn-outline'}`} href={mail(`${o.title}, collab with ${firstName}`)} data-chat={o.title}>Book this</a>
+                  <a class={`btn ${o.highlight ? 'btn-primary' : 'btn-outline'}`} href={mail(`${o.title}, collab with ${firstName}`)} data-chat={o.title}>Book this</a>
                 </li>
               );
             })}
@@ -341,7 +357,10 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       {testimonials.length > 0 && (
         <section class="section" id="reviews" aria-labelledby="reviews-title">
           <header class="sec-head">
-            <h2 id="reviews-title" class="display">What brands say</h2>
+            <div>
+              <p class="eyebrow"><span>{idx()}</span>Reviews</p>
+              <h2 id="reviews-title" class="display">What brands say</h2>
+            </div>
           </header>
           <ul class="reviews">
             {testimonials.map((t) => (
@@ -354,19 +373,17 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         </section>
       )}
 
-      </div>
-
       <!-- ================= CONTACT + FOOTER ================= -->
       <div class="finale">
       <section class="contact" id="contact" aria-labelledby="contact-title">
         <canvas class="silk" data-silk="dark" aria-hidden="true"></canvas>
         <div class="contact-inner">
-          <p class="contact-kicker">Let's work together</p>
+          <p class="eyebrow"><span>{idx()}</span>Let's work together</p>
           <h2 id="contact-title" class="contact-title">{site.contactHeading}</h2>
           <p class="contact-text">{site.contactText}</p>
           <div class="contact-actions">
             <a class="btn btn-light" href={mail(`Collab with ${firstName}`)} data-chat><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send me a message</a>
-            {site.instagram && <a class="btn btn-ghost-light" href={site.instagram} target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-instagram" /></svg>DM on Instagram</a>}
+            {site.instagram && <a class="btn btn-ghost-light" href={site.instagram} target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-instagram" /></svg>DM on Instagram</a>}
             <button class="btn btn-ghost-light copy-btn" type="button" data-copy={site.email}><span class="icon-swap" aria-hidden="true"><svg class="ico ico-a"><use href="#i-copy" /></svg><svg class="ico ico-b"><use href="#i-check" /></svg></span><span class="copy-label">Copy email</span></button>
           </div>
           <p class="contact-email"><a href={mail(`Collab with ${firstName}`)} translate="no">{site.email}</a></p>
@@ -380,17 +397,17 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
           </div>
           <nav class="footer-col" aria-label="Footer">
             <p class="footer-h">Pages</p>
-            {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+            {nav.map((l) => <a href={l.href}>{l.label}</a>)}
             <a href="#top">Back to top ↑</a>
           </nav>
           <div class="footer-col">
             <p class="footer-h">Say hi</p>
             <a href={mail(`Collab with ${firstName}`)}>Email</a>
-            {site.instagram && <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>}
-            {site.tiktok && <a href={site.tiktok} target="_blank" rel="noopener">TikTok</a>}
+            {site.instagram && <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+            {site.tiktok && <a href={site.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>}
           </div>
         </div>
-        <a class="footer-word" href={mail(`Collab with ${firstName}`)} data-chat aria-label="Let's talk: send me a message">{[..."Let's talk"].map((ch, i) => <span style={`--i:${i}`} aria-hidden="true">{ch === " " ? "\u00a0" : ch}</span>)}<span class="footer-word-arrow" style="--i:10" aria-hidden="true">→</span></a>
+        <a class="footer-word" href={mail(`Collab with ${firstName}`)} data-chat aria-label="Let's talk: send me a message">{[..."Let's talk"].map((ch, i) => <span style={`--i:${i}`} aria-hidden="true">{ch === " " ? " " : ch}</span>)}<span class="footer-word-arrow" style="--i:10" aria-hidden="true">→</span></a>
         <div class="footer-base">
           <a href="#top" class="footer-logo" aria-label="Back to top"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg><span>{firstName}</span></a>
           <span class="footer-copy">© {year} {site.name}. All rights reserved.</span>
@@ -399,7 +416,6 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
       </div>
     </main>
 
-
     <dialog class="chat" aria-labelledby="chat-title" data-lenis-prevent>
       <button class="chat-close" type="button" aria-label="Close" data-chat-close>×</button>
       <div class="chat-side">
@@ -407,18 +423,15 @@ const brandList = brands.slice(0, 3).map((b) => b.name).filter(Boolean);
         <p class="chat-lead">Tell me about your product and what you have in mind. Your message goes straight to my inbox, and I usually reply within a day.</p>
         {site.photo && <img class="chat-photo" src={site.photo} alt={`${site.name}`} width="320" height="400" loading="lazy" />}
       </div>
-      <form class="chat-form glass" method="post" action={formAction} data-endpoint={`https://formsubmit.co/ajax/${site.email}`}>
-        <input type="hidden" name="_subject" value={`New message from your portfolio`} />
-        <input type="hidden" name="_template" value="table" />
-        <input type="hidden" name="_captcha" value="false" />
-        <input type="hidden" name="Package" value="" data-chat-topic />
-        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" required placeholder="Alex Morgan…" /></label>
-        <label class="field"><span>Your work email</span><input name="email" type="email" autocomplete="email" spellcheck="false" required placeholder="alex@brand.com…" /></label>
-        <label class="field"><span>Message</span><textarea name="message" rows="5" required placeholder="Hi Gabriel, we'd love a video for…"></textarea></label>
+      <form class="chat-form" method="post" action={mail(`Collab with ${firstName}`)} data-key={site.formKey || undefined} data-to={site.email}>
+        <input type="hidden" name="package" value="" data-chat-topic />
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Alex Morgan…" /></label>
+        <label class="field"><span>Your work email</span><input name="email" type="email" autocomplete="email" spellcheck="false" required maxlength="120" placeholder="alex@brand.com…" /></label>
+        <label class="field"><span>Message</span><textarea name="message" rows="5" required maxlength="3000" placeholder="Hi Gabriel, we'd love a video for…"></textarea></label>
         <div class="chat-actions">
           <p class="chat-status" role="status" aria-live="polite"></p>
-          <button class="btn btn-dark" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send message</button>
+          <button class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send" /></svg>Send message</button>
         </div>
       </form>
     </dialog>

@@ -14,11 +14,28 @@ const lenis = reduceMotion ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.
 const still = reduceMotion || root.dataset.silk === 'off';
 document.querySelectorAll('canvas.silk').forEach((c) => mountSilk(c, { still }));
 
-/* Nav gets a hairline once the page scrolls */
+/* Nav, four states:
+   top of the page: words only · scrolled: liquid glass and a shadow ·
+   past the hero: a smaller bar of icons · scrolling down: slides away, any scroll up brings it back */
 const nav = document.querySelector('.nav');
-const onScroll = () => nav?.classList.toggle('is-scrolled', scrollY > 8);
+const heroEl = document.querySelector('.hero');
+let lastY = scrollY, upTravel = 0;
+const onScroll = () => {
+  if (!nav) return;
+  const y = scrollY, dy = y - lastY; lastY = y;
+  const heroEnd = heroEl ? heroEl.offsetTop + heroEl.offsetHeight * 0.72 : innerHeight;
+  nav.classList.toggle('is-scrolled', y > 8);
+  const compact = y > heroEnd;
+  if (compact !== nav.classList.contains('is-compact')) {
+    nav.classList.toggle('is-compact', compact);
+    setTimeout(() => { lens.w = 0; lens.placed = false; spy(); glassMaps(); }, 580); // the bar has finished resizing
+  }
+  const menuOpen = document.getElementById('menu')?.hidden === false;
+  if (dy > 0 && y > innerHeight * 0.6 && !menuOpen && !nav.contains(document.activeElement)) { nav.classList.add('is-hidden'); upTravel = 0; }
+  else if (dy < 0) { upTravel -= dy; if (upTravel > 6 || y < innerHeight * 0.6) nav.classList.remove('is-hidden'); }
+};
 addEventListener('scroll', onScroll, { passive: true });
-onScroll();
+nav?.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
 
 /* The big phone plays its clip silently while it's on screen */
 const phoneVideo = document.querySelector('.phone-video');
@@ -105,13 +122,13 @@ document.querySelectorAll('[data-photo]').forEach((btn) =>
 /* Light / dark switch: the new theme is painted over the page in a soft, organic blob */
 const toggle = document.querySelector('[data-theme-toggle]');
 const syncToggle = () => {
-  const dark = root.dataset.theme === 'dark';
-  toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  const light = root.dataset.theme === 'light';
+  toggle?.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
 };
 const flipTheme = () => {
-  if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
-  try { localStorage.setItem('theme', root.dataset.theme || 'light'); } catch {}
+  if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light';
+  try { localStorage.setItem('mode', root.dataset.theme || 'dark'); } catch {}
   syncToggle();
   dispatchEvent(new Event('resize')); // a still (reduced-motion) silk redraws for the new theme
 };
@@ -159,7 +176,8 @@ toggle?.addEventListener('click', () => {
   }).catch(() => {});
 });
 syncToggle();
-/* Let's chat: the message is emailed to Gabriel through FormSubmit */
+/* Let's talk: the message is emailed to Gabriel through Web3Forms (no per-site activation, built-in spam filter) */
+let openedAt = 0;
 const chat = document.querySelector('.chat');
 const chatForm = chat?.querySelector('form');
 const chatStatus = chat?.querySelector('.chat-status');
@@ -175,6 +193,7 @@ document.querySelectorAll('[data-chat]').forEach((el) =>
     chatStatus.textContent = '';
     chatStatus.className = 'chat-status';
     chat.showModal();
+    openedAt = performance.now();
     root.classList.add('no-scroll');
     lenis?.stop();
     setTimeout(() => chat.querySelector('input[name="name"]')?.focus(), 60);
@@ -258,38 +277,63 @@ chatForm?.addEventListener('submit', async (e) => {
   }
   const btn = chatForm.querySelector('button[type="submit"]');
   const label = btn.innerHTML;
-  btn.disabled = true;
-  btn.textContent = 'Sending…';
-  chatStatus.className = 'chat-status';
-  chatStatus.textContent = '';
-  try {
-    const res = await fetch(chatForm.dataset.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(chatForm))),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) === 'false') throw new Error(data.message || 'Send failed');
-    const name = (new FormData(chatForm).get('name') || '').toString().split(' ')[0];
+  const fd = new FormData(chatForm);
+  const get = (k) => (fd.get(k) || '').toString().trim();
+  const name = get('name').split(' ')[0];
+  const showDone = (title, text) => {
     chatForm.reset();
     const done = document.createElement('div');
     done.className = 'chat-done';
-    done.innerHTML = '<svg class="check-circle" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><h3></h3><p>Your message is in my inbox. I usually reply within a day.</p><button type="button" class="btn btn-outline btn-sm">Close</button>';
-    done.querySelector('h3').textContent = name ? `Thanks, ${name}` : 'Message sent';
+    done.innerHTML = '<svg class="check-circle" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><h3></h3><p></p><button type="button" class="btn btn-outline btn-sm">Close</button>';
+    done.querySelector('h3').textContent = title;
+    done.querySelector('p').textContent = text;
     done.querySelector('button').addEventListener('click', () => chat.close());
     chatForm.append(done);
     chat.addEventListener('close', () => done.remove(), { once: true });
     const r = btn.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top);
+  };
+  /* Bots fill the hidden field or submit within a second of the form opening: they get a quiet "sent" and nothing goes out */
+  if (fd.get('botcheck') || performance.now() - openedAt < 1500) return showDone('Message sent', 'Thanks, I usually reply within a day.');
+  /* No key yet, or the network fails: hand the message to the visitor's own email app, so nothing is ever lost */
+  const viaMail = () => {
+    const pkg = get('package');
+    const body = `${get('message')}\n\n${get('name')}\n${get('email')}${pkg ? `\nPackage: ${pkg}` : ''}`;
+    location.href = `mailto:${chatForm.dataset.to}?subject=${encodeURIComponent(pkg ? `${pkg}, from your portfolio` : 'Collab, from your portfolio')}&body=${encodeURIComponent(body)}`;
+    showDone('Almost there', 'Your email app opened with the message filled in. Press send there and it reaches my inbox.');
+  };
+  const key = chatForm.dataset.key;
+  if (!key) return viaMail();
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  chatStatus.className = 'chat-status';
+  chatStatus.textContent = '';
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: key,
+        subject: `New message from ${get('name') || 'your portfolio'}`,
+        from_name: 'Portfolio contact form',
+        replyto: get('email'),
+        name: get('name'),
+        email: get('email'),
+        package: get('package') || undefined,
+        message: get('message'),
+      }),
+    });
+    clearTimeout(timer);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) throw new Error(data.message || 'Send failed');
+    showDone(name ? `Thanks, ${name}` : 'Message sent', 'Your message is in my inbox. I usually reply within a day.');
   } catch {
-    chatStatus.classList.add('is-err');
-    chatStatus.innerHTML = '';
-    chatStatus.append('Couldn’t send. Email me at ');
-    const a = document.createElement('a');
-    a.href = `mailto:${chatForm.action.split('/').pop()}`;
-    a.textContent = chatForm.action.split('/').pop();
-    chatStatus.append(a);
-    chatForm.classList.remove('shake'); void chatForm.offsetWidth; chatForm.classList.add('shake');
+    btn.disabled = false;
+    btn.innerHTML = label;
+    viaMail();
   } finally {
     btn.disabled = false;
     btn.innerHTML = label;
@@ -399,6 +443,7 @@ function glassMaps() {
 }
 spy();
 glassMaps();
+onScroll();
 /* Mobile menu */
 const menuBtn = document.querySelector('[data-menu-btn]');
 const menu = document.getElementById('menu');
@@ -502,18 +547,6 @@ document.querySelectorAll('.reel-frame video[poster]').forEach((v) => {
   if (img.complete) frame.classList.remove('is-loading');
 });
 
-/* 3D tilt: the hero phones lean toward the pointer */
-const stage = document.querySelector('.hero-stage');
-const phones = document.querySelector('.phones');
-if (stage && phones && canHover && !reduceMotion) {
-  stage.addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    phones.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
-    phones.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
-  });
-  stage.addEventListener('pointerleave', () => { phones.style.setProperty('--ry', '0deg'); phones.style.setProperty('--rx', '0deg'); });
-}
 /* Scroll-linked moments, all from one eased number per element so they glide instead of stepping:
    the hero copy lifts and softens away, the phones come a little closer, and the About sentence
    fills in word by word while it holds the screen. */
@@ -571,7 +604,7 @@ if (!reduceMotion) {
 }
 
 /* Cards and blocks rise out of a soft blur when they reach the screen, a beat apart */
-const risers = document.querySelectorAll('.sec-head, .reel, .photo, .offer, .review, .pillars li, .stats > div, .chips, .deal');
+const risers = document.querySelectorAll('.sec-head, .reel, .photo, .offer, .review, .pillars li, .chips, .deal');
 const rio = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); }
 }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });

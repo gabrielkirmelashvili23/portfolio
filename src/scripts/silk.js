@@ -77,7 +77,7 @@ export function mountSilk(canvas, { still = false } = {}) {
   const u = (n) => gl.getUniformLocation(prog, n);
 
   const css = getComputedStyle(document.documentElement);
-  const isDark = canvas.dataset.silk === 'dark' || document.documentElement.dataset.theme === 'dark';
+  const isDark = canvas.dataset.silk === 'dark' || document.documentElement.dataset.theme !== 'light';
   gl.clearColor(0, 0, 0, 0);
   gl.uniform3fv(u('warm'), hex(css.getPropertyValue('--warm') || '#ff5a1f'));
   gl.uniform3fv(u('cool'), hex(css.getPropertyValue('--cool') || '#3557f6'));
@@ -91,7 +91,7 @@ export function mountSilk(canvas, { still = false } = {}) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     gl.uniform2f(u('r'), w, h);
   };
-  const draw = (time) => { size(); gl.uniform1f(u('t'), time); gl.uniform1f(u('dark'), canvas.dataset.silk === 'dark' || document.documentElement.dataset.theme === 'dark' ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const draw = (time) => { size(); gl.uniform1f(u('t'), time); gl.uniform1f(u('dark'), canvas.dataset.silk === 'dark' || document.documentElement.dataset.theme !== 'light' ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
 
   const start = performance.now() - 18000; // begin mid-flow, not at a flat first frame
   if (still) { draw(18); addEventListener('resize', () => draw(18)); return; }

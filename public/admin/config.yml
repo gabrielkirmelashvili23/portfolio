@@ -119,6 +119,7 @@ collections:
               - { name: value, label: Number, widget: string }
               - { name: label, label: Label, widget: string }
           - { name: email, label: Contact email, widget: string }
+          - { name: formKey, label: "Contact form key (Web3Forms)", widget: string, required: false, hint: "Get it free at web3forms.com: type your email there and the key arrives in your inbox. Paste it here. Until then the form opens the visitor's email app instead." }
           - { name: instagram, label: Instagram link, widget: string, required: false }
           - { name: tiktok, label: TikTok link, widget: string, required: false }
           - { name: ctaText, label: Top button text, widget: string }
