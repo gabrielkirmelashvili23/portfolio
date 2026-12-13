@@ -648,3 +648,17 @@ html[data-theme='light'] .nav-inner::before {
 .brand img { filter: invert(1); mix-blend-mode: normal; opacity: 0.72; max-height: 2.4rem; }
 html[data-theme='light'] .brand img { filter: none; mix-blend-mode: normal; opacity: 0.78; }
 .brand:hover img { opacity: 1; }
+/* =========================================================
+   Footer restored: the condensed Bricolage "Let's talk" and clear liquid glass
+   ========================================================= */
+.footer .footer-word { font-size: clamp(5.5rem, 27vw, 25rem); font-weight: 620; font-variation-settings: 'wdth' 78; font-stretch: 78%; line-height: 0.8; letter-spacing: -0.035em; padding: 0 0 0.04em; }
+.footer .footer-word { font-size: clamp(4rem, 16.5vw, 16rem); }
+.logo-word, .footer-logo span { font-weight: 700; font-variation-settings: 'wdth' 82; font-stretch: 82%; letter-spacing: -0.02em; }
+
+/* Clear glass: no frost. The colours behind are bent at the rim (Chromium) and seen sharply through the pane;
+   the tint deepens only toward the bottom, where the small text sits. */
+.footer {
+  background: linear-gradient(to bottom, rgb(14 14 16 / 0.08) 0%, rgb(14 14 16 / 0.1) 14%, rgb(14 14 16 / 0.16) 28%, rgb(13 13 15 / 0.26) 42%, rgb(13 13 15 / 0.4) 55%, rgb(12 12 14 / 0.58) 67%, rgb(12 12 13 / 0.76) 78%, rgb(11 11 12 / 0.9) 88%, rgb(10 10 11 / 0.97) 95%, #09090b 100%);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.5) brightness(0.92); backdrop-filter: blur(1.5px) saturate(1.5) brightness(0.92);
+  box-shadow: inset 1.5px 1.5px 0.5px -1px rgb(255 255 255 / 0.7), inset -1.5px 1.5px 0.5px -1px rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 24px 40px -30px rgb(255 255 255 / 0.22), 0 -40px 90px -50px rgb(0 0 0 / 0.7); }
+html.lg-foot .footer { -webkit-backdrop-filter: url(#lg-foot) saturate(1.6) brightness(0.94); backdrop-filter: url(#lg-foot) saturate(1.6) brightness(0.94); }

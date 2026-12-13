@@ -683,7 +683,8 @@ if (!reduceMotion && footerEl && contactIn) {
       const p = Math.min(1, Math.max(0, (innerHeight - fr.top) / Math.min(fr.height, innerHeight * 0.9)));
       footerEl.style.setProperty('--p', p.toFixed(3));
       contactIn.style.transform = p > 0 ? `translate3d(0, ${(-p * 60).toFixed(1)}px, 0) scale(${(1 - p * 0.12).toFixed(4)})` : '';
-      contactIn.style.opacity = (1 - p * 0.7).toFixed(3);
+      // the words behind fade out fully, so only the silk shows through the clear glass
+      contactIn.style.opacity = Math.max(0, 1 - p * 1.6).toFixed(3);
       contactEl.style.setProperty('--cover', Math.min(1, p * 1.6).toFixed(3));
     }
     requestAnimationFrame(frame);
